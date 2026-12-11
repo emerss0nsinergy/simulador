@@ -1,115 +1,25 @@
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { pool, tx } from './db.js';
-import * as store from './store.js';
-import * as clock from './clock.js';
-import { BngError } from './errors.js';
-import { normalizeGponSn } from './sn.js';
-import { PON_POOL, cvlanFor, networkFor, parsePon, portsFor, serviceId } from './rules.js';
-
-/** Resultado esperado de la etapa Red de la migracion por caso: [estado, codigo, nota]. */
-export const CASOS = {
-  OK_ACTIVO: ['FOUND', null, null],
-  OK_SUSPENDIDO: ['FOUND', null, 'corte=true'],
-  OFFLINE: ['FOUND', null, 'en linea=false'],
-  ETIQUETA_DISTINTA: ['FOUND', null, 'advertencia BNG_CONTRACT_LABEL_DIFFERS'],
-  CON_VENCIMIENTO: ['BLOCKED', 'BNG_EXPIRES_SET', null],
-  SN_DUPLICADO: ['AMBIGUOUS', 'SN_DUPLICATED_IN_BNG', null],
-  ESTADO_ERROR: ['FOUND', null, 'state=error'],
-  ESTADO_ADOPTED: ['FOUND', null, 'state=adopted'],
-  NO_EN_BNG: ['NOT_FOUND', 'SN_NOT_IN_BNG', null],
-};
-
-// ── Utilidades puras ──────────────────────────────────────────────────────
-
-export function mulberry32(seed) {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-/** Elige un caso segun las proporciones del perfil (se normalizan; no hace falta que sumen 1). */
-export function pickCaso(rng, casos) {
-  const entries = Object.entries(casos).filter(([name, w]) => CASOS[name] && w > 0);
-  if (!entries.length) throw new BngError(400, 'El perfil no tiene casos validos');
-  const total = entries.reduce((s, [, w]) => s + w, 0);
-  let r = rng() * total;
-  for (const [name, w] of entries) {
-    r -= w;
-    if (r < 0) return name;
-  }
-  return entries[entries.length - 1][0];
-}
-
-/** [INF] Velocidad a partir del nombre del plan de ISP-365; la subida es la mitad. Convencion del ERP: plan_<bajada>_<subida>. */
-export function planFromName(nombre) {
-  const m = /(\d{1,5})\s*(?:mbps|megas?|mb|m)\b/i.exec(String(nombre ?? ''));
-  const down = m ? Number(m[1]) : 100;
-  const up = Math.max(1, Math.round(down / 2));
-  return { name: `plan_${down}_${up}`, down, up };
-}
-
-/** CSV con cabecera; admite comillas dobles y saltos de linea CRLF. */
-export function parseCsv(text) {
-  const rows = [];
-  let row = [];
-  let cell = '';
-  let quoted = false;
-  const src = text.replace(/^﻿/, '');
-  for (let i = 0; i < src.length; i++) {
-    const ch = src[i];
-    if (quoted) {
-      if (ch === '"' && src[i + 1] === '"') { cell += '"'; i++; }
-      else if (ch === '"') quoted = false;
-      else cell += ch;
-    } else if (ch === '"') quoted = true;
-    else if (ch === ',') { row.push(cell); cell = ''; }
-    else if (ch === '\n' || ch === '\r') {
-      if (ch === '\r' && src[i + 1] === '\n') i++;
-      row.push(cell); cell = '';
-      if (row.some((v) => v !== '')) rows.push(row);
-      row = [];
-    } else cell += ch;
-  }
-  if (cell !== '' || row.length) { row.push(cell); if (row.some((v) => v !== '')) rows.push(row); }
-  const [header, ...body] = rows;
-  if (!header) return [];
-  const keys = header.map((h) => h.trim().toLowerCase());
-  return body.map((r) => Object.fromEntries(keys.map((k, i) => [k, r[i]?.trim() === '' ? null : (r[i]?.trim() ?? null)])));
-}
-
-export function parseRows(text) {
-  const t = text.trimStart();
-  return t.startsWith('[') ? JSON.parse(t) : parseCsv(text);
-}
-
-export function syntheticRows(count, rng) {
-  const plans = ['Plan 100 Megas', 'Plan 200 Megas', 'Plan 300 Megas'];
-  return Array.from({ length: count }, (_, i) => {
-    const tail = Math.floor(rng() * 0xffffffff).toString(16).toUpperCase().padStart(8, '0');
-    return {
-      contrato_id: String(900000 + i),
-      contrato_numero: `SIM-${String(i + 1).padStart(6, '0')}`,
-      estado: 'Activo',
-      serial: null,
-      serial_gpon: `HWTC${tail}`,
-      plan: plans[i % plans.length],
-    };
-  });
-}
+import { tx, bulkInsert } from '../infrastructure/db.js';
+import * as services from '../infrastructure/repositories/services.js';
+import * as olts from '../infrastructure/repositories/olts.js';
+import * as plans from '../infrastructure/repositories/plans.js';
+import * as ponRepo from '../infrastructure/repositories/pons.js';
+import * as history from '../infrastructure/repositories/history.js';
+import * as clock from '../domain/clock.js';
+import { BngError } from '../domain/errors.js';
+import { normalizeGponSn } from '../domain/sn.js';
+import { PON_POOL, cvlanFor, networkFor, parsePon, portsFor, serviceId } from '../domain/rules.js';
+import { CASOS, mulberry32, parseRows, pickCaso, planFromName, syntheticRows } from '../domain/seedData.js';
+import { ensureDefaults } from './catalog.js';
 
 // ── Carga de insumos ──────────────────────────────────────────────────────
 
 export async function loadProfile(name) {
   if (!/^[\w-]+$/.test(name)) throw new BngError(400, 'Nombre de perfil invalido');
   try {
-    return JSON.parse(await readFile(new URL(`../perfiles/${name}.json`, import.meta.url), 'utf8'));
+    return JSON.parse(await readFile(new URL(`../../perfiles/${name}.json`, import.meta.url), 'utf8'));
   } catch {
     throw new BngError(404, `No existe el perfil '${name}'`);
   }
@@ -152,14 +62,14 @@ export async function sembrar({ filas, perfil, semilla, origen, huella = null })
   }
 
   return tx(async (c) => {
-    await store.resetScenario(c);
+    await services.resetScenario(c);
 
     // OLT: las que ISP-365 menciona (op_olt_id) mas las por defecto.
     for (const id of new Set(contracts.map((x) => x.op_olt_id).filter(Boolean))) {
-      await store.ensureOlt(c, store.oltDefaults(Number(id)));
+      await olts.ensureOlt(c, olts.oltDefaults(Number(id)));
     }
-    await store.ensureDefaults(c);
-    const writable = (await c.query("SELECT name FROM olts WHERE NOT readonly AND NOT operator AND up ORDER BY name")).rows.map((r) => r.name);
+    await ensureDefaults(c);
+    const writable = (await olts.listOlts(c)).filter((o) => !o.readonly && !o.operator && o.up).map((o) => o.name);
 
     const used = new Map();
     const cursor = new Map();
@@ -221,8 +131,8 @@ export async function sembrar({ filas, perfil, semilla, origen, huella = null })
     }
 
     // PON (red /24 por puerto) y planes.
-    const pons = new Map((await c.query('SELECT * FROM pons')).rows.map((p) => [`${p.olt}|${p.port}`, p]));
-    let nextIndex = (await c.query('SELECT COALESCE(MAX(net_index), -1) + 1 AS n FROM pons')).rows[0].n;
+    const pons = new Map((await ponRepo.listPons(c)).map((p) => [`${p.olt}|${p.port}`, p]));
+    let nextIndex = await ponRepo.nextNetIndex(c);
     const newPons = [];
     for (const s of planned) {
       const key = `${s.olt}|${s.pon}`;
@@ -232,11 +142,11 @@ export async function sembrar({ filas, perfil, semilla, origen, huella = null })
       pons.set(key, pon);
       newPons.push(pon);
     }
-    await store.bulkInsert(c, 'pons', ['olt', 'port', 'cvlan', 'network', 'gateway', 'net_index', 'pool_size'], newPons);
+    await bulkInsert(c, 'pons', ['olt', 'port', 'cvlan', 'network', 'gateway', 'net_index', 'pool_size'], newPons);
     for (const plan of new Map(planned.map((s) => [s.plan.name, s.plan])).values()) {
-      await store.ensurePlan(c, { name: plan.name, down: plan.down, up: plan.up, comment: 'Derivado del plan de ISP-365' });
+      await plans.ensurePlan(c, { name: plan.name, down: plan.down, up: plan.up, comment: 'Derivado del plan de ISP-365' });
     }
-    const oltRows = new Map((await c.query('SELECT name, svlan FROM olts')).rows.map((o) => [o.name, o]));
+    const oltRows = new Map((await olts.listOlts(c)).map((o) => [o.name, o]));
 
     const rows = planned.map((s) => {
       const pon = pons.get(`${s.olt}|${s.pon}`);
@@ -244,7 +154,7 @@ export async function sembrar({ filas, perfil, semilla, origen, huella = null })
       const row = {
         id, ref: null, sn: s.sn, name: `Cliente Sim ${s.contract}`, contract: s.contract, comment: 'Sembrado por el simulador',
         olt: s.olt, pon: s.pon, ont_id: s.ontId, svlan: oltRows.get(s.olt)?.svlan ?? null, cvlan: pon.cvlan, user_vlan: pon.cvlan,
-        iface: `vlan${pon.cvlan}`, ipv4_network: pon.network, ipv4_gateway: pon.gateway, ipv4_address: store.ipFor(pon, s.ontId),
+        iface: `vlan${pon.cvlan}`, ipv4_network: pon.network, ipv4_gateway: pon.gateway, ipv4_address: ponRepo.ipFor(pon, s.ontId),
         ipv6: null, plan: s.plan.name, iptv: false, expires: null, expires_at: null, state: 'active', auto_suspended: false,
         online: true, olt_service_ports: portsFor(id, false), ont: { vendor: 'HWTC', model: 'HG8145V5' },
         caso: s.caso, created, updated: created,
@@ -263,14 +173,29 @@ export async function sembrar({ filas, perfil, semilla, origen, huella = null })
       }
       return row;
     });
-    await store.bulkInsert(c, 'services', store.SERVICE_INSERT_COLUMNS, rows, store.SERVICE_JSON_COLUMNS);
-    await store.bulkInsert(c, 'seed_cases', ['contrato_numero', 'contrato_id', 'sn', 'caso', 'esperado_status', 'esperado_code', 'esperado_note', 'service_id'], cases);
+    await bulkInsert(c, 'services', services.SERVICE_INSERT_COLUMNS, rows, services.SERVICE_JSON_COLUMNS);
+    await bulkInsert(c, 'seed_cases', ['contrato_numero', 'contrato_id', 'sn', 'caso', 'esperado_status', 'esperado_code', 'esperado_note', 'service_id'], cases);
 
     const resumen = { contratos: contracts.length, sin_sn_valido: sinSn, servicios: rows.length, casos: conteos, pons: newPons.length };
-    await c.query('INSERT INTO seed_runs (origen, perfil, semilla, huella, conteos) VALUES ($1,$2,$3,$4,$5)', [origen, perfil.nombre ?? null, semilla, huella, JSON.stringify(resumen)]);
+    await history.insertSeedRun(c, { origen, perfil: perfil.nombre ?? null, semilla, huella, resumen });
     return resumen;
   });
 }
 
-export const countSeedCases = () =>
-  pool.query('SELECT caso, count(*)::int AS n FROM seed_cases GROUP BY caso ORDER BY caso').then((r) => r.rows);
+/** Siembra desde un export de ISP-365 (`origen: export`) o sintetica por volumen (`origen: sintetico`). */
+export async function runSeed({ origen = 'export', archivo, perfil = 'migracion-mixta', semilla = 1, servicios = 1000 } = {}) {
+  const profile = await loadProfile(perfil);
+  const seed = Number(semilla) || 1;
+  let filas;
+  let huella = null;
+  if (origen === 'sintetico') {
+    filas = syntheticRows(Math.min(Number(servicios) || 0, 50000), mulberry32(seed));
+  } else if (origen === 'export') {
+    if (!archivo) throw new BngError(400, "Falta 'archivo' (ruta del export de ISP-365)");
+    ({ rows: filas, huella } = await loadFile(archivo));
+  } else {
+    throw new BngError(400, "'origen' debe ser 'export' o 'sintetico'");
+  }
+  const resumen = await sembrar({ filas, perfil: profile, semilla: seed, origen, huella });
+  return { perfil: profile.nombre ?? perfil, ...resumen };
+}

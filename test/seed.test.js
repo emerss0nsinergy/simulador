@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CASOS, mulberry32, parseCsv, pickCaso, planFromName, syntheticRows } from '../src/seed.js';
-import { normalizeGponSn } from '../src/sn.js';
+import { CASOS, mulberry32, parseCsv, pickCaso, planFromName, syntheticRows } from '../src/domain/seedData.js';
+import { normalizeGponSn } from '../src/domain/sn.js';
 
 test('la eleccion de caso es determinista con la misma semilla', () => {
   const casos = { OK_ACTIVO: 0.7, NO_EN_BNG: 0.3 };

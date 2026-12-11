@@ -47,9 +47,15 @@ Notas:
 - Resumen: conteos, estado por OLT, reloj virtual y configuracion.
 - Servicios: tabla paginada con busqueda; crear servicio con SN, OLT, plan, IP, PON, ONT id, estado y en linea; suspender, reanudar y eliminar.
 - OLT: crear, editar (arriba/abajo, solo lectura) y eliminar OLT manualmente.
+- Pools IP: un pool por PON (el /24 de su red, IP = .2 + ONT id) con barra de uso y una cuadricula con cada IP: libre, en linea, sin enlace, suspendida u otro; el cursor sobre una celda muestra IP, SN, nombre y contrato. Se filtra por OLT.
+- Interfaces: la interfaz fisica (`bond0`) y las VLAN que cuelgan de ella, con estado, VLAN id, IP/red, OLT y PON de origen y servicios en linea. Es lo mismo que el ERP lee con `iface-list`, mas el uso.
+- Fallos: incidentes de red (apagar un PON, cortar la OLT, ONT al azar sin enlace, restaurar) y reglas de fallo del BNG (que error, demora o corte de conexion devuelve el simulador ante una accion del ERP, con probabilidad, numero de usos y contador de disparos).
+- Servicios, columna Rx: potencia optica de cada ONT; el boton de senal fija un valor (dBm) para degradarla o la devuelve al valor calculado por SN.
 - Planes: crear y eliminar (formato `plan_<bajada>_<subida>`).
 - ONT libres: lista de ONT sin registrar (autofind), agregar y quitar.
 - Bitacora: lo que el ERP pidio al simulador.
+
+Tiempo real: el panel mantiene un flujo SSE con el simulador (indicador "En vivo" arriba a la derecha). Cuando el ERP escribe (`service-add`, `service-set`, suspender, reanudar, borrar, planes) o alguien cambia algo por `/__sim`, la pestana abierta se vuelve a leer sola; en Bitacora tambien aparecen las lecturas. No se repinta mientras hay una ventana abierta o se escribe en un campo (se aplica al cerrarla); el buscador de Servicios si se conserva. Si el flujo se corta, el indicador pasa a "Sin conexion" y se reconecta solo.
 
 Si se da IP y no PON, el PON se deduce de la IP (un /24 por PON dentro de 100.64.0.0/10, IP = .2 + ont_id).
 
@@ -101,6 +107,9 @@ Sembrar reemplaza servicios, ONT sin registrar, historial y casos. Conserva OLT,
 | `POST /__sim/servicio/:id` | Cambia un servicio por fuera del ERP: `state`, `online`, `plan`, `name`, `contract`, `expires` |
 | `GET` / `POST /__sim/olts` | Lista y crea OLT |
 | `PATCH` / `DELETE /__sim/olts/:name` | Edita (`up`, `readonly`, `operator`) o elimina una OLT |
+| `GET /__sim/redes` | Pools de IP por PON con las ranuras ocupadas |
+| `GET /__sim/interfaces` | Interfaces fisicas y VLAN con su uso |
+| `GET /__sim/stream` | Flujo SSE de avisos de cambio (`event: cambio`); lo usa el panel, con la llave en `X-API-Key` |
 | `GET` / `POST /__sim/planes`, `DELETE /__sim/planes/:name` | Planes con su uso |
 | `GET` / `POST /__sim/ont`, `DELETE /__sim/ont/:olt/:sn` | ONT sin registrar |
 | `POST /__sim/reloj` | `{"accion":"congelar"\|"reanudar"\|"avanzar","duracion":"3d"}` |
@@ -109,18 +118,47 @@ Sembrar reemplaza servicios, ONT sin registrar, historial y casos. Conserva OLT,
 | `GET /__sim/esperado?contrato=&caso=` | Resultado esperado de la migracion por contrato sembrado |
 | `GET /__sim/eventos?servicio=` | Historial de cambios de un servicio |
 | `POST /__sim/pausa` / `reanudar` | El simulador corta las conexiones sin responder |
+| `GET` / `POST /__sim/fallas`, `PATCH` / `DELETE /__sim/fallas/:id` | Reglas de fallo: `action` (`*` o una accion del BNG), `olt` (vacio = todas), `kind` (`error`, `delay`, `drop`), `code`, `message`, `delay_ms`, `probability` (1-100), `remaining` (usos; vacio = sin limite), `enabled` |
+| `GET /__sim/incidentes` | Incidentes activos (PON caidos, OLT caidas, ONT sin enlace) |
+| `POST /__sim/incidentes/pon-caido` | `{olt, pon}`: todas las ONT del puerto quedan sin enlace |
+| `POST /__sim/incidentes/olt-caida` | `{olt}`: la OLT deja de responder y sus ONT caen |
+| `POST /__sim/incidentes/onts-sin-enlace` | `{count, olt?}`: esa cantidad de ONT en linea pierde el enlace |
+| `POST /__sim/incidentes/restaurar` | `{olt?, pon?}`: devuelve lo caido (sin cuerpo, todo) |
 
 ## Que esta implementado
 
 - Acciones: `status`, `plan-list|add|del`, `service-list|get|add|set|del|suspend|resume|unregistered`.
-- Lecturas: `networks`, `ip-info`, `iface-list`, `active`, `connected`, `alerts`, `doctor`, `health`, `olt-ont-optical`, `olt-ont-reboot`, `list` (clientes por MAC, vacio) y `get`; REST `GET /olts`, `/health`, `/graph/*` (404 JSON "No RRD data").
+- Lecturas: `networks`, `ip-info`, `iface-list`, `active`, `connected`, `alerts`, `doctor`, `health`, `olt-ont-optical`, `olt-ont-reboot`, `list` (clientes por MAC, vacio) y `get`; REST `GET /olts`, `/health`.
+- Graficas: `GET /graph/oltport`, `/graph/:target` y `/services/:id/graph` devuelven un PNG de 897x322 generado sin dependencias (serie determinista con curva diaria; sin textos en los ejes). Periodos `hour|day|week|month|year` (`quarter` y `2years` solo con `source=olt`). Un servicio con menos de 5 minutos de reloj virtual responde 404 "No RRD data", como el BNG real.
+- Senal optica: cada ONT tiene una recepcion calculada por SN (estable) que se puede fijar desde el panel. Debil bajo -27 dBm y muy debil bajo -30 dBm; `health` cuenta los niveles y `alerts` reporta PON sin luz y senal debil.
+- Reinicio de ONT (`olt-ont-reboot`): la ONT queda sin enlace 60 segundos del reloj virtual y vuelve sola; si ya estaba sin enlace responde 409.
+- Fallos inyectables: reglas globales (antes de cualquier accion) o por OLT (al abrir la sesion con la OLT); un error devuelve el codigo con el cuerpo `{ok:false, code, error}`, la demora retrasa la respuesta y el corte destruye la conexion.
 - Acciones de escritura no modeladas (`vlan-add`, `add`, `delete`, `set-plan`, `set-expires`, `suspend`, `resume`) responden 501.
-- Pendiente: fallos inyectables por regla (`fault_rules`); por ahora solo pausa, latencia por OLT y OLT caida.
 
-Reglas marcadas `[INF]` en `src/actions.js`, `src/readers.js` y `src/rules.js` son deducciones no verificadas contra el BNG real.
+Reglas marcadas `[INF]` en `src/domain/` y `src/http/bng/` son deducciones no verificadas contra el BNG real (entre ellas los umbrales de senal y los nombres de los campos opticos).
+
+## Estructura del codigo
+
+Capas con dependencias en un solo sentido (arquitectura hexagonal ligera: el dominio no conoce Express ni PostgreSQL):
+
+```
+src/
+  index.js            raiz de composicion: valida la llave, prepara el esquema, arranca el planificador y el servidor
+  config.js           variables de entorno
+  domain/             reglas puras, sin E/S: rules, sn, clock, errors, optical, topology, traffic, seedData
+  infrastructure/     db, events (bus de avisos), oltSession (cola por OLT + latencia), png, repositories/*
+  application/        casos de uso: provisioning, manualServices, catalog, networks, monitoring, graphs,
+                      scenarios, faults, seeding, simulation, maintenance (planificador cada 5 s), session
+  http/               adaptadores: app, middleware, bng/ (API del BNG: params, presenters, actions, rest, router),
+                      control/ (API /__sim por tema, views)
+public/               panel: modulos ES (js/core, main, forms, stream, views/*) y panel.css
+db/init.sql           esquema idempotente (se aplica al arrancar)
+```
+
+Regla de cambio: una accion nueva del BNG se agrega en `http/bng/actions.js` llamando a un caso de uso; la logica va en `application/` y el SQL en `infrastructure/repositories/`. Una regla de negocio pura va en `domain/` con su prueba.
 
 ## Pruebas
 
-`npm test` (node:test, solo reglas puras; no necesita base de datos).
+`npm test` (node:test; reglas puras de `domain/`, siembra, topologia, senal, graficas y PNG; no necesita base de datos).
 
 Scripts de `package.json`: `start` (servidor), `dev` (servidor con recarga), `docker:dev` (contenedores con recarga), `test`.

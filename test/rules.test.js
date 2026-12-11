@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { addressFor, cvlanFor, networkFor, parseExpires, parsePon, serviceId } from '../src/rules.js';
-import { canonicalGponSn, normalizeGponSn } from '../src/sn.js';
+import { addressFor, cvlanFor, networkFor, parseExpires, parsePon, serviceId } from '../src/domain/rules.js';
+import { canonicalGponSn, normalizeGponSn } from '../src/domain/sn.js';
 
 test('C-VLAN por puerto PON: 100 + tarjeta x 16 + puerto', () => {
   assert.equal(cvlanFor('0/0/0'), 100);

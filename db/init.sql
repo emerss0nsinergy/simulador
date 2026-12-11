@@ -137,3 +137,24 @@ CREATE TABLE IF NOT EXISTS seed_cases (
   service_id      text
 );
 CREATE INDEX IF NOT EXISTS seed_cases_caso_idx ON seed_cases (caso);
+
+-- Columnas agregadas despues del esquema inicial (idempotentes).
+ALTER TABLE services ADD COLUMN IF NOT EXISTS rx_power     numeric;      -- dBm fijado a mano; null = valor calculado por SN
+ALTER TABLE services ADD COLUMN IF NOT EXISTS outage       text;         -- 'pon' | 'olt' | 'ont' si lo dejo sin enlace un escenario
+ALTER TABLE services ADD COLUMN IF NOT EXISTS reboot_until timestamptz;  -- la ONT vuelve en linea a esta hora (reloj virtual)
+
+-- Fallos inyectables: que responde el simulador cuando el ERP pide `action` (opcionalmente solo en una OLT).
+CREATE TABLE IF NOT EXISTS fault_rules (
+  id          serial PRIMARY KEY,
+  action      text NOT NULL DEFAULT '*',
+  olt         text,
+  kind        text NOT NULL,            -- error | delay | drop
+  code        integer,                  -- HTTP del error
+  message     text,
+  delay_ms    integer,                  -- espera antes de responder (kind delay, o error tardio)
+  probability integer NOT NULL DEFAULT 100,
+  remaining   integer,                  -- veces que aun puede disparar; null = sin limite
+  enabled     boolean NOT NULL DEFAULT true,
+  hits        integer NOT NULL DEFAULT 0,
+  created     timestamptz NOT NULL DEFAULT now()
+);
