@@ -1,0 +1,8 @@
+{
+  "nombre": "migracion-feliz",
+  "descripcion": "Camino normal: casi todos los contratos tienen su servicio activo en el BNG.",
+  "casos": {
+    "OK_ACTIVO": 0.95,
+    "OK_SUSPENDIDO": 0.05
+  }
+}

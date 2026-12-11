@@ -1,0 +1,15 @@
+{
+  "nombre": "migracion-mixta",
+  "descripcion": "Mezcla que ejercita cada resultado de la etapa Red. Las proporciones se normalizan.",
+  "casos": {
+    "OK_ACTIVO": 0.70,
+    "OK_SUSPENDIDO": 0.10,
+    "NO_EN_BNG": 0.06,
+    "OFFLINE": 0.05,
+    "ETIQUETA_DISTINTA": 0.03,
+    "CON_VENCIMIENTO": 0.02,
+    "SN_DUPLICADO": 0.02,
+    "ESTADO_ERROR": 0.01,
+    "ESTADO_ADOPTED": 0.01
+  }
+}

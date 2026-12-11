@@ -1,0 +1,38 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { addressFor, cvlanFor, networkFor, parseExpires, parsePon, serviceId } from '../src/rules.js';
+import { canonicalGponSn, normalizeGponSn } from '../src/sn.js';
+
+test('C-VLAN por puerto PON: 100 + tarjeta x 16 + puerto', () => {
+  assert.equal(cvlanFor('0/0/0'), 100);
+  assert.equal(cvlanFor('0/1/3'), 100 + 16 + 3);
+  assert.equal(cvlanFor('xx'), null);
+  assert.deepEqual(parsePon('0/2/5'), [0, 2, 5]);
+});
+
+test('un /24 por PON y la IP del servicio es .2 + ont_id', () => {
+  assert.deepEqual(networkFor(0), { network: '100.64.0.0/24', gateway: '100.64.0.1' });
+  assert.equal(networkFor(256).network, '100.65.0.0/24');
+  assert.equal(addressFor(0, 0), '100.64.0.2');
+  assert.equal(addressFor(3, 10), '100.64.3.12');
+});
+
+test('el id del servicio es estable por SN y la sal lo distingue', () => {
+  const a = serviceId('48575443AABBCCDD');
+  assert.equal(a, serviceId('48575443AABBCCDD'));
+  assert.notEqual(a, serviceId('48575443AABBCCDD', 'dup'));
+  assert.match(a, /^svc_[0-9a-f]{10}$/);
+});
+
+test('el SN en hex y en ASCII del vendor es el mismo serial', () => {
+  assert.equal(normalizeGponSn('HWTC1A2B3C4D'), '485754431A2B3C4D');
+  assert.equal(canonicalGponSn('hwtc-1a2b3c4d'), canonicalGponSn('485754431A2B3C4D'));
+  assert.equal(normalizeGponSn('no-es-un-serial'), null);
+});
+
+test('expires: vacio o never lo quita; fecha invalida es null', () => {
+  assert.deepEqual(parseExpires('never'), { text: null, at: null });
+  assert.equal(parseExpires('31/12/2026'), null);
+  const p = parseExpires('2026-12-31 08:00');
+  assert.equal(p.at.toISOString(), '2026-12-31T13:00:00.000Z');
+});

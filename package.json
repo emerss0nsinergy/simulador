@@ -1,0 +1,20 @@
+{
+  "name": "simulador-bng",
+  "version": "0.1.0",
+  "description": "Simulador del BNG DTVSOL para pruebas del ERP Sinergy (solo desarrollo)",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node --env-file=.env src/index.js",
+    "dev": "node --watch --env-file=.env src/index.js",
+    "docker:dev": "docker compose up --build --watch",
+    "test": "node --test test/"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "pg": "^8.13.0"
+  }
+}

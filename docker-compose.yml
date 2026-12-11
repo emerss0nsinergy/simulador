@@ -1,0 +1,85 @@
+# Simulador del BNG: base de datos propia + servidor. Proyecto, contenedores, volumen, red y puertos distintos a los del ERP (erp-*).
+#
+#   docker compose up -d --build     base + simulador (panel en http://127.0.0.1:8080/panel/)
+#   docker compose up --watch        igual, pero recarga el simulador al guardar cambios (desarrollo)
+#   docker compose up -d postgres    solo la base, para correr el servidor con `npm start`
+#   docker compose down              apaga conservando los datos
+#   docker compose down -v           apaga y BORRA el volumen (todo el estado)
+#
+# Funciona sin .env (valores por defecto abajo); para cambiarlos copie .env.example a .env.
+# Primera vez: la base se crea sola (usuario y BD de las variables) y carga db/init.sql;
+# el servidor vuelve a aplicarlo en cada arranque (es idempotente).
+name: simbng
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: simbng-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USER:-simbng}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-simbng_local}
+      POSTGRES_DB: ${DB_NAME:-simbng}
+    ports:
+      - "127.0.0.1:${DB_PORT:-55432}:5432"
+    volumes:
+      - simbng_pgdata:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-simbng} -d ${DB_NAME:-simbng}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - simbng-net
+
+  simulador:
+    build: .
+    image: simbng-simulador
+    container_name: simbng-simulador
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PORT: "8080"
+      HOST: "0.0.0.0"
+      SIM_API_KEY: ${SIM_API_KEY:-sim-bng-local-key}
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_USER: ${DB_USER:-simbng}
+      DB_PASSWORD: ${DB_PASSWORD:-simbng_local}
+      DB_NAME: ${DB_NAME:-simbng}
+    ports:
+      - "127.0.0.1:${PORT:-8080}:8080"
+    volumes:
+      # Exports de ISP-365 para sembrar (POST /__sim/sembrar con "archivo": "datos/isp365.csv")
+      - ./datos:/app/datos:ro
+    # `docker compose up --watch` (o `npm run docker:dev`): al guardar un archivo se copia al contenedor
+    # y se reinicia solo el simulador, sin reconstruir la imagen. Solo package*.json fuerza reconstruccion.
+    develop:
+      watch:
+        - action: sync+restart
+          path: ./src
+          target: /app/src
+        - action: sync+restart
+          path: ./db
+          target: /app/db
+        - action: sync
+          path: ./perfiles
+          target: /app/perfiles
+        - action: sync
+          path: ./public
+          target: /app/public
+        - action: rebuild
+          path: ./package.json
+        - action: rebuild
+          path: ./package-lock.json
+    networks:
+      - simbng-net
+
+volumes:
+  simbng_pgdata:
+
+networks:
+  simbng-net:
