@@ -1,4 +1,4 @@
-import { api, esc, icon, ICONS, view } from '../core.js';
+import { api, esc, icon, ICONS, ONT_CAUSAS, view } from '../core.js';
 
 // Fallos del BNG (que responde el simulador al ERP) e incidentes de red (caidas de PON, OLT y ONT).
 
@@ -35,6 +35,12 @@ export async function renderFallos() {
     ...inc.caidas.map((c) => `<span class="chip red"><i></i>${INCIDENT[c.outage] ?? c.outage}: ${esc(c.olt)}${c.outage === 'pon' ? ` ${esc(c.pon)}` : ''} (${c.n})</span>`),
     ...inc.olts_sin_respuesta.map((o) => `<span class="chip red"><i></i>${esc(o)} sin respuesta</span>`),
   ];
+  const ontRows = inc.onts.map((o) => `<tr>
+    <td><span class="chip red"><i></i>${esc(ONT_CAUSAS[o.outage.slice(4)]?.label ?? o.outage)}</span></td>
+    <td><b>${esc(o.name)}</b></td>
+    <td class="mono nowrap">${esc(o.olt)} | ${esc(o.pon)} | #${o.ont_id}</td>
+    <td class="mono">${esc(o.sn)}</td>
+    <td><button class="btn ic" title="Restaurar" data-act="ont-restore" data-id="${esc(o.id)}">${icon(ICONS.check)}</button></td></tr>`).join('');
   view(`<div class="grid g2">
     <div class="card"><h3>Incidentes de red</h3>
       <p class="muted" style="margin:0 0 10px">Dejan ONT sin enlace; el ERP lo ve en salud, alertas y el estado de cada servicio.</p>
@@ -48,15 +54,18 @@ export async function renderFallos() {
           <button class="btn sm" data-act="ev" data-v="pon-caido">Apagar PON</button>
           <button class="btn sm" data-act="ev" data-v="olt-caida">Cortar energia de la OLT</button>
           <button class="btn sm" data-act="ev" data-v="onts-sin-enlace">ONT sin enlace al azar</button>
+          <button class="btn sm" data-act="ont-caida-new">${icon(ICONS.ont)}ONT sin servicio</button>
           <button class="btn sm pri" data-act="ev" data-v="restaurar">Restaurar</button>
         </div>
-        <div class="chips">${chips.join('') || '<span class="muted">Sin incidentes activos</span>'}</div>
+        <div class="chips">${chips.join('') || (ontRows ? '' : '<span class="muted">Sin incidentes activos</span>')}</div>
+        ${ontRows ? `<table><thead><tr><th>Causa</th><th>ONT</th><th>Ubicacion</th><th>SN</th><th></th></tr></thead><tbody>${ontRows}</tbody></table>` : ''}
       </div></div>
     <div class="card"><h3>Que significa cada uno</h3>
       <div class="muted" style="display:grid;gap:6px">
         <div><b>Apagar PON</b>: todas las ONT del puerto quedan sin enlace (corte de fibra). Pide OLT y PON.</div>
         <div><b>Cortar energia</b>: la OLT deja de responder y todas sus ONT caen. Pide OLT.</div>
         <div><b>ONT al azar</b>: la cantidad indicada pierde el enlace; la OLT es opcional.</div>
+        <div><b>ONT sin servicio</b>: una ONT elegida deja de recibir trafico y de responder (sin energia, desconfigurada o danada). Se restaura desde su fila.</div>
         <div><b>Restaurar</b>: devuelve lo caido; con OLT y PON solo ese puerto, con OLT solo esa OLT, sin nada todo.</div>
       </div></div>
   </div>

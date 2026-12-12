@@ -6,7 +6,7 @@ import { renderRedes, renderInterfaces, R } from './views/redes.js';
 import { renderFallos, E } from './views/fallos.js';
 import { renderPlanes, renderOnt } from './views/catalogo.js';
 import { renderBitacora } from './views/bitacora.js';
-import { FORMS, formFalla, formOlt, formOnt, formPlan, formSenal, formServicio } from './forms.js';
+import { FORMS, fillOnts, fillPons, formFalla, formOlt, formOnt, formOntCaida, formPlan, formSenal, formServicio } from './forms.js';
 import { scheduleRefresh, startStream } from './stream.js';
 
 // Punto de entrada: registra las pestanas y reparte los eventos de la pagina.
@@ -86,6 +86,8 @@ const ACT = {
   'fault-new': () => formFalla().catch((e) => toast(e.message, true)),
   'fault-del': (el) => run(() => del(`/fallas/${el.dataset.id}`), 'Regla eliminada'),
   ev: (el) => incidente(el.dataset.v),
+  'ont-caida-new': () => formOntCaida().catch((e) => toast(e.message, true)),
+  'ont-restore': (el) => run(() => post('/incidentes/restaurar', { id: el.dataset.id }), 'ONT restaurada'),
   clock: (el) => run(() => post('/reloj', { accion: 'avanzar', duracion: el.dataset.v }), `Reloj +${el.dataset.v}`),
   'clock-toggle': (el) => run(() => post('/reloj', { accion: el.dataset.v })),
   lat: () => run(() => post('/config', { latencia_olt_ms: Number($('#lat').value) }), 'Latencia guardada'),
@@ -103,6 +105,8 @@ document.addEventListener('change', (e) => {
   else if (el.id === 'fo') { S.olt = el.value; S.offset = 0; show(); }
   else if (el.id === 'fe') { S.estado = el.value; S.offset = 0; show(); }
   else if (el.id === 'ev-olt') E.olt = el.value;
+  else if (el.name === 'olt' && el.form?.dataset.form === 'ont-caida') fillOnts(el.form);
+  else if (el.name === 'olt' && el.form?.elements.pon) fillPons(el.form);
   else if (el.dataset.act === 'cfg') {
     const body = el.dataset.k === 'pausado' ? null : { [el.dataset.k]: el.checked };
     run(() => (body ? post('/config', body) : post(el.checked ? '/pausa' : '/reanudar')));

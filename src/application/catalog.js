@@ -4,6 +4,7 @@ import * as plans from '../infrastructure/repositories/plans.js';
 import * as autofind from '../infrastructure/repositories/autofind.js';
 import { BngError } from '../domain/errors.js';
 import { normalizeGponSn, canonicalGponSn } from '../domain/sn.js';
+import { buildChassis, chassisOf, ponProblem } from '../domain/chassis.js';
 
 // Catalogo del simulador: OLT, planes y ONT sin registrar.
 
@@ -46,10 +47,25 @@ export function checkPlanInput({ name, down, up }) {
 
 export const listOlts = () => olts.listOlts();
 export const getOlt = (name) => olts.getOlt(name);
+/** OLT con sus totales y, por puerto PON del chasis, los servicios que lleva. */
 export const oltsWithUsage = async () => {
-  const [list, usage] = await Promise.all([olts.listOlts(), olts.oltUsage()]);
-  return list.map((o) => ({ ...o, ...usage.get(o.name) }));
+  const [list, usage, ports] = await Promise.all([olts.listOlts(), olts.oltUsage(), olts.ponUsage()]);
+  return list.map((o) => {
+    const chassis = chassisOf(o);
+    const puertos = Array.from({ length: chassis.slots }, (_, slot) =>
+      Array.from({ length: chassis.ports }, (_, port) => {
+        const used = ports.get(`${o.name}|0/${slot}/${port}`);
+        return { pon: `0/${slot}/${port}`, servicios: used?.servicios ?? 0, en_linea: used?.en_linea ?? 0 };
+      }));
+    return { ...o, ...usage.get(o.name), chassis, puertos };
+  });
 };
+
+/** Lanza 400 si el PON no existe en el chasis de la OLT. */
+export function assertPonExists(olt, pon) {
+  const problem = ponProblem(chassisOf(olt), pon);
+  if (problem) throw new BngError(400, problem);
+}
 
 const flag = (v) => v === true || ['1', 'true', 'yes'].includes(String(v ?? '').toLowerCase());
 
@@ -72,7 +88,10 @@ export async function createOlt(body) {
   if (!NAME.test(name)) throw new BngError(400, 'El nombre debe tener 2 a 60 caracteres (letras, numeros, . _ -)');
   if (await olts.getOlt(name)) throw new BngError(409, `La OLT '${name}' ya existe`);
   const f = oltFields(body);
+  const built = buildChassis(body);
+  if (built.error) throw new BngError(400, built.error);
   await olts.ensureOlt(pool, {
+    chassis: built.chassis,
     name, vendor: f.vendor ?? 'huawei', product: f.product ?? 'MA5800', protocol: f.protocol ?? 'ssh',
     host: f.host ?? null, svlan: f.svlan ?? null, iptv_vlan: f.iptv_vlan ?? null, comment: f.comment ?? 'Creada a mano', readonly: f.readonly ?? false,
   });
@@ -99,7 +118,9 @@ export const listUnregistered = (olt) => autofind.listAutofind(olt);
 export async function addUnregistered({ olt, sn, pon, vendor, model }) {
   const canonical = normalizeGponSn(sn);
   if (!olt || !canonical || !pon) throw new BngError(400, "Se requieren 'olt', 'sn' valido y 'pon'");
-  if (!(await olts.getOlt(olt))) throw new BngError(404, `No OLT '${olt}'`);
+  const found = await olts.getOlt(olt);
+  if (!found) throw new BngError(404, `No OLT '${olt}'`);
+  assertPonExists(found, pon);
   await autofind.putAutofind(pool, { olt, sn: canonical, pon, vendor, model });
   return canonical;
 }

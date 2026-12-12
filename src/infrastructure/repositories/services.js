@@ -137,9 +137,10 @@ export async function markOffline(c, tag, { olt, pon = null, ids = null }) {
 }
 
 /** Quita las caidas (todas, o solo las de `tag`/`olt`/`pon`) y devuelve los servicios al estado en linea. */
-export async function clearOutage(c, { tag = null, olt = null, pon = null } = {}) {
+export async function clearOutage(c, { tag = null, olt = null, pon = null, id = null } = {}) {
   const params = [clock.now()];
   const where = ['outage IS NOT NULL'];
+  if (id) { params.push(id); where.push(`id = $${params.length}`); }
   if (tag) { params.push(tag); where.push(`outage = $${params.length}`); }
   if (olt) { params.push(olt); where.push(`olt = $${params.length}`); }
   if (pon) { params.push(pon); where.push(`pon = $${params.length}`); }
@@ -155,9 +156,15 @@ export const pickOnlineIds = (c, count, olt = null) =>
     )
     .then((r) => r.rows.map((x) => x.id));
 
+/** Caidas por alcance (PON, OLT, ONT al azar); las ONT con causa propia (`ont-*`) se listan una a una en `ontOutages`. */
 export const outageSummary = () =>
   pool
-    .query('SELECT outage, olt, pon, count(*)::int AS n FROM services WHERE outage IS NOT NULL GROUP BY outage, olt, pon ORDER BY olt, pon')
+    .query("SELECT outage, olt, pon, count(*)::int AS n FROM services WHERE outage IS NOT NULL AND outage NOT LIKE 'ont-%' GROUP BY outage, olt, pon ORDER BY olt, pon")
+    .then((r) => r.rows);
+
+export const ontOutages = () =>
+  pool
+    .query("SELECT id, name, sn, olt, pon, ont_id, outage FROM services WHERE outage LIKE 'ont-%' ORDER BY olt, pon, ont_id")
     .then((r) => r.rows);
 
 // ── Reinicio del escenario ────────────────────────────────────────────────

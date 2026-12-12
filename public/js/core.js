@@ -23,6 +23,15 @@ export const ICONS = {
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   check: '<path d="M20 6L9 17l-5-5"/>',
   alert: '<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>',
+  power: '<path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.8 0"/>',
+  config: '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
+};
+
+/** Causas con las que se deja una ONT sin servicio; la clave es la que recibe `/incidentes/ont-sin-servicio`. */
+export const ONT_CAUSAS = {
+  energia: { label: 'Sin energia', icon: 'power', hint: 'Apagada o sin luz' },
+  configuracion: { label: 'Desconfigurada', icon: 'config', hint: 'Perdio su configuracion' },
+  danada: { label: 'Danada', icon: 'alert', hint: 'Equipo o fibra danados' },
 };
 
 export const TABS = [

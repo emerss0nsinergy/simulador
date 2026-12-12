@@ -1,3 +1,4 @@
+import { chassisOf, ponProblem } from '../domain/chassis.js';
 import { pool, tx } from '../infrastructure/db.js';
 import * as clock from '../domain/clock.js';
 import * as services from '../infrastructure/repositories/services.js';
@@ -121,6 +122,10 @@ export async function addService(input) {
       const ponName = input.pon || found?.pon;
       if (!ponName) throw new BngError(400, "Parameter 'pon' is required");
       if (!parsePon(ponName)) throw new BngError(400, `Invalid PON '${ponName}' (expected frame/slot/port)`);
+      const chassis = chassisOf(olt);
+      if (ponProblem(chassis, ponName)) {
+        throw new BngError(400, `PON ${ponName} does not exist in OLT '${oltName}' (${chassis.model}: frame 0, slots 0-${chassis.slots - 1}, ports 0-${chassis.ports - 1})`);
+      }
 
       const pon = await ponRepo.lockPon(c, oltName, ponName);
       if (pon.blocked) throw new BngError(409, `PON ${ponName} of OLT '${oltName}' cannot be used`);

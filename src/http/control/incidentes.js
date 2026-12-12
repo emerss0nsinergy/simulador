@@ -22,4 +22,7 @@ incidentes.post('/incidentes/onts-sin-enlace', async (req, res) => {
   const { count, olt } = req.body ?? {};
   res.json({ ok: true, ...(await scenarios.ontsOffline({ count: Number(count), olt: olt || null })) });
 });
-incidentes.post('/incidentes/restaurar', async (req, res) => res.json({ ok: true, ...(await scenarios.restore({ olt: req.body?.olt || null, pon: req.body?.pon || null })) }));
+incidentes.post('/incidentes/ont-sin-servicio', async (req, res) => res.json({ ok: true, ...(await scenarios.ontDown(req.body ?? {})) }));
+incidentes.post('/incidentes/restaurar', async (req, res) => {
+  res.json({ ok: true, ...(await scenarios.restore({ olt: req.body?.olt || null, pon: req.body?.pon || null, id: req.body?.id || null })) });
+});

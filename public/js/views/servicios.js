@@ -1,9 +1,12 @@
-import { api, chip, esc, icon, ICONS, qs, STATE, view } from '../core.js';
+import { api, chip, esc, icon, ICONS, ONT_CAUSAS, qs, STATE, view } from '../core.js';
 
 /** Filtros y pagina de la tabla; se conservan al cambiar de pestana. */
 export const S = { q: '', olt: '', estado: '', offset: 0, limit: 25 };
 
-const OUTAGE = { pon: 'PON caido', olt: 'OLT caida', ont: 'Sin enlace (incidente)' };
+const OUTAGE = {
+  pon: 'PON caido', olt: 'OLT caida', ont: 'Sin enlace (incidente)',
+  ...Object.fromEntries(Object.entries(ONT_CAUSAS).map(([k, c]) => [`ont-${k}`, c.label])),
+};
 
 /** Recepcion en dBm con el color de su clase: normal >= -27, debil >= -30, muy debil por debajo. */
 const rxCell = (s) => {

@@ -46,10 +46,10 @@ Notas:
 
 - Resumen: conteos, estado por OLT, reloj virtual y configuracion.
 - Servicios: tabla paginada con busqueda; crear servicio con SN, OLT, plan, IP, PON, ONT id, estado y en linea; suspender, reanudar y eliminar.
-- OLT: crear, editar (arriba/abajo, solo lectura) y eliminar OLT manualmente.
+- OLT: crear (con chasis `MA5800-X2/X7/X15` y 8 o 16 puertos PON por tarjeta), cambiar arriba/abajo y solo lectura, y eliminar. Cada OLT muestra sus tarjetas (slot) con una celda por puerto PON: gris sin servicios, verde con servicios en linea, ambar si todos estan sin enlace. El PON de los formularios de servicio y de ONT libre es un selector con los puertos reales de la OLT elegida; un PON que no existe (`0/7/0`, `232/5445/34534`) se rechaza con 400, tambien en el `service-add` del ERP (mensaje en ingles con el rango del chasis). El frame es siempre 0. Las OLT sin chasis guardado usan `MA5800-X7` con 16 puertos.
 - Pools IP: un pool por PON (el /24 de su red, IP = .2 + ONT id) con barra de uso y una cuadricula con cada IP: libre, en linea, sin enlace, suspendida u otro; el cursor sobre una celda muestra IP, SN, nombre y contrato. Se filtra por OLT.
 - Interfaces: la interfaz fisica (`bond0`) y las VLAN que cuelgan de ella, con estado, VLAN id, IP/red, OLT y PON de origen y servicios en linea. Es lo mismo que el ERP lee con `iface-list`, mas el uso.
-- Fallos: incidentes de red (apagar un PON, cortar la OLT, ONT al azar sin enlace, restaurar) y reglas de fallo del BNG (que error, demora o corte de conexion devuelve el simulador ante una accion del ERP, con probabilidad, numero de usos y contador de disparos).
+- Fallos: incidentes de red (apagar un PON, cortar la OLT, ONT al azar sin enlace, una ONT concreta sin servicio por falta de energia, desconfigurada o danada, restaurar) y reglas de fallo del BNG (que error, demora o corte de conexion devuelve el simulador ante una accion del ERP, con probabilidad, numero de usos y contador de disparos).
 - Servicios, columna Rx: potencia optica de cada ONT; el boton de senal fija un valor (dBm) para degradarla o la devuelve al valor calculado por SN.
 - Planes: crear y eliminar (formato `plan_<bajada>_<subida>`).
 - ONT libres: lista de ONT sin registrar (autofind), agregar y quitar.
@@ -105,7 +105,7 @@ Sembrar reemplaza servicios, ONT sin registrar, historial y casos. Conserva OLT,
 | `POST /__sim/servicios` | Crea un servicio a mano: `sn`, `olt`, `plan`, `ip`, `pon`, `ont_id`, `state`, `online`, `ref`, `expires` |
 | `DELETE /__sim/servicios/:id` | Elimina un servicio |
 | `POST /__sim/servicio/:id` | Cambia un servicio por fuera del ERP: `state`, `online`, `plan`, `name`, `contract`, `expires` |
-| `GET` / `POST /__sim/olts` | Lista y crea OLT |
+| `GET` / `POST /__sim/olts` | Lista (con `chassis` y `puertos` por tarjeta) y crea OLT (`chassis`, `ports`) |
 | `PATCH` / `DELETE /__sim/olts/:name` | Edita (`up`, `readonly`, `operator`) o elimina una OLT |
 | `GET /__sim/redes` | Pools de IP por PON con las ranuras ocupadas |
 | `GET /__sim/interfaces` | Interfaces fisicas y VLAN con su uso |
@@ -123,7 +123,8 @@ Sembrar reemplaza servicios, ONT sin registrar, historial y casos. Conserva OLT,
 | `POST /__sim/incidentes/pon-caido` | `{olt, pon}`: todas las ONT del puerto quedan sin enlace |
 | `POST /__sim/incidentes/olt-caida` | `{olt}`: la OLT deja de responder y sus ONT caen |
 | `POST /__sim/incidentes/onts-sin-enlace` | `{count, olt?}`: esa cantidad de ONT en linea pierde el enlace |
-| `POST /__sim/incidentes/restaurar` | `{olt?, pon?}`: devuelve lo caido (sin cuerpo, todo) |
+| `POST /__sim/incidentes/ont-sin-servicio` | `{id, causa}`: una ONT en linea queda sin enlace, trafico ni respuesta; `causa` = `energia`, `configuracion` o `danada` |
+| `POST /__sim/incidentes/restaurar` | `{id?, olt?, pon?}`: devuelve lo caido (`id` = una sola ONT; sin cuerpo, todo) |
 
 ## Que esta implementado
 

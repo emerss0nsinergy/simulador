@@ -8,7 +8,8 @@ import * as autofind from '../infrastructure/repositories/autofind.js';
 import * as history from '../infrastructure/repositories/history.js';
 import { BngError } from '../domain/errors.js';
 import { normalizeGponSn } from '../domain/sn.js';
-import { PON_POOL, parseExpires, parsePon, parseServiceIp, portsFor, serviceId } from '../domain/rules.js';
+import { PON_POOL, parseExpires, parseServiceIp, portsFor, serviceId } from '../domain/rules.js';
+import { chassisOf, ponNames, ponProblem } from '../domain/chassis.js';
 
 // Alta y baja a mano desde el panel o la API de control, sin pasar por las reglas de escritura del BNG.
 
@@ -16,27 +17,30 @@ const STATES = new Set(['active', 'suspended', 'error', 'adopted']);
 const str = (v) => (v == null ? '' : String(v).trim());
 const flag = (v, def) => (v === undefined || v === null || v === '' ? def : v === true || ['1', 'true', 'yes', 'on'].includes(String(v).toLowerCase()));
 
-const ponName = (idx) => `0/${idx >> 4}/${idx & 15}`;
-
+/** Primer puerto del chasis que aun no tiene red; 409 si la OLT no tiene mas puertos. */
 async function nextFreePonName(c, olt) {
-  const taken = new Set(await ponRepo.portNames(c, olt));
-  for (let i = 0; ; i++) if (!taken.has(ponName(i))) return ponName(i);
+  const taken = new Set(await ponRepo.portNames(c, olt.name));
+  const free = ponNames(chassisOf(olt)).find((name) => !taken.has(name));
+  if (!free) throw new BngError(409, `La OLT ${olt.name} no tiene puertos PON libres`);
+  return free;
 }
 
-/** Primer PON de la OLT con cupo; si todos estan llenos, crea uno nuevo. */
+/** Primer PON de la OLT con cupo; si todos estan llenos, usa un puerto nuevo del chasis. */
 async function pickPon(c, olt) {
-  for (const port of await ponRepo.portNames(c, olt)) {
-    const pon = await ponRepo.lockPon(c, olt, port);
+  for (const port of await ponRepo.portNames(c, olt.name)) {
+    const pon = await ponRepo.lockPon(c, olt.name, port);
     if ((await ponRepo.freeOntId(c, pon)) !== null) return pon;
   }
-  return ponRepo.lockPon(c, olt, await nextFreePonName(c, olt));
+  return ponRepo.lockPon(c, olt.name, await nextFreePonName(c, olt));
 }
 
 /** Resuelve el PON y el ont_id segun lo que el usuario fijo: IP, PON, ont_id o nada. */
-async function locate(c, body, oltName) {
+async function locate(c, body, olt) {
+  const oltName = olt.name;
   const ip = str(body.ip);
   const ponGiven = str(body.pon);
-  if (ponGiven && !parsePon(ponGiven)) throw new BngError(400, `PON invalido '${ponGiven}' (use frame/slot/port, ej. 0/1/3)`);
+  const problem = ponGiven && ponProblem(chassisOf(olt), ponGiven);
+  if (problem) throw new BngError(400, problem);
 
   if (ip) {
     const parsed = parseServiceIp(ip);
@@ -47,14 +51,14 @@ async function locate(c, body, oltName) {
       if (ponGiven && ponGiven !== owner.port) throw new BngError(409, `La IP ${ip} corresponde al PON ${owner.port}, no a ${ponGiven}`);
       return { pon: owner, ontId: parsed.ontId };
     }
-    const port = ponGiven || (await nextFreePonName(c, oltName));
+    const port = ponGiven || (await nextFreePonName(c, olt));
     if (await ponRepo.ponExists(c, oltName, port)) {
       throw new BngError(409, `El PON ${port} de ${oltName} ya tiene otra red; indique otro PON o una IP de su red`);
     }
     return { pon: await ponRepo.lockPon(c, oltName, port, parsed.index), ontId: parsed.ontId };
   }
 
-  const pon = ponGiven ? await ponRepo.lockPon(c, oltName, ponGiven) : await pickPon(c, oltName);
+  const pon = ponGiven ? await ponRepo.lockPon(c, oltName, ponGiven) : await pickPon(c, olt);
   if (body.ont_id !== undefined && str(body.ont_id) !== '') {
     const ontId = Number(body.ont_id);
     if (!Number.isInteger(ontId) || ontId < 0 || ontId >= pon.pool_size) {
@@ -84,7 +88,7 @@ export async function createManualService(body) {
     const ref = str(body.ref) || null;
     if (ref && (await services.findByRef(c, ref))) throw new BngError(409, `La referencia '${ref}' ya esta en uso`);
 
-    const { pon, ontId } = await locate(c, body, oltName);
+    const { pon, ontId } = await locate(c, body, olt);
     if (await services.ontIdTaken(c, oltName, pon.port, ontId)) throw new BngError(409, `El ont_id ${ontId} del PON ${pon.port} ya esta ocupado`);
     const address = ponRepo.ipFor(pon, ontId);
     if (await services.ipTaken(c, address)) throw new BngError(409, `La IP ${address} ya esta asignada`);

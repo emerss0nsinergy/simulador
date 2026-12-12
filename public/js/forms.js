@@ -1,4 +1,4 @@
-import { api, app, closeModal, esc, hooks, openModal, toast } from './core.js';
+import { api, app, closeModal, esc, hooks, icon, ICONS, ONT_CAUSAS, openModal, toast } from './core.js';
 import { FAULT_ACTIONS } from './views/fallos.js';
 
 // Ventanas de captura y su envio.
@@ -7,14 +7,32 @@ const field = (label, name, extra = '', cls = '') => `<label class="f ${cls}">${
 const options = (items, sel) => items.map((v) => `<option ${v === sel ? 'selected' : ''}>${esc(v)}</option>`).join('');
 const buttons = (label) => `<div id="formerr"></div><div class="actions"><button class="btn" type="button" data-act="close">Cancelar</button><button class="btn pri">${label}</button></div>`;
 
+// Las OLT del ultimo formulario abierto: de su chasis salen los PON que se pueden elegir.
+let chassisByOlt = new Map();
+
+/** Selector de PON de una OLT: una opcion por puerto real del chasis, agrupadas por tarjeta. */
+const ponOptions = (olt, auto) => {
+  const o = chassisByOlt.get(olt);
+  const groups = (o?.puertos ?? []).map((ports, slot) => `<optgroup label="Slot ${slot}">${ports.map((p) =>
+    `<option value="${p.pon}">${p.pon}${p.servicios ? ` (${p.servicios} servicios)` : ''}</option>`).join('')}</optgroup>`).join('');
+  return (auto ? '<option value="">Automatico</option>' : '') + groups;
+};
+
+/** Vuelve a llenar el selector de PON cuando cambia la OLT elegida. */
+export function fillPons(form) {
+  const sel = form.querySelector('select[name=pon]');
+  if (sel) sel.innerHTML = ponOptions(form.elements.olt.value, !sel.required);
+}
+
 export async function formServicio() {
   const [{ olts }, { planes }] = await Promise.all([api('/olts'), api('/planes')]);
+  chassisByOlt = new Map(olts.map((o) => [o.name, o]));
   openModal('Nuevo servicio', `<form data-form="servicio"><div class="fields">
     ${field('SN de la ONT *', 'sn', 'required placeholder="HWTC1A2B3C4D o 16 hex" class="mono"', 'full')}
     <label class="f">OLT *<select name="olt" required>${options(olts.map((o) => o.name))}</select></label>
     <label class="f">Plan *<select name="plan" required>${options(planes.map((p) => p.name))}</select></label>
     ${field('IP (opcional)', 'ip', 'placeholder="100.64.0.10"')}
-    ${field('PON (opcional)', 'pon', 'placeholder="0/1/3"')}
+    <label class="f">PON (opcional)<select name="pon">${ponOptions(olts[0]?.name, true)}</select></label>
     ${field('Nombre', 'name')}${field('Contrato', 'contract')}
     ${field('ONT id (opcional)', 'ont_id', 'type="number" min="0" max="127"')}
     <label class="f">Estado<select name="state"><option value="active">Activo</option><option value="suspended">Suspendido</option><option value="error">Error</option><option value="adopted">Adoptado</option></select></label>
@@ -25,7 +43,9 @@ export async function formServicio() {
 export function formOlt() {
   openModal('Nueva OLT', `<form data-form="olt"><div class="fields">
     ${field('Nombre *', 'name', 'required placeholder="OLT-PRUEBA-01"', 'full')}
-    ${field('Fabricante', 'vendor', 'placeholder="huawei"')}${field('Modelo', 'product', 'placeholder="MA5800"')}
+    ${field('Fabricante', 'vendor', 'placeholder="huawei"')}
+    <label class="f">Chasis<select name="chassis">${options(['MA5800-X2', 'MA5800-X7', 'MA5800-X15'], 'MA5800-X7')}</select></label>
+    <label class="f">Puertos PON por tarjeta<select name="ports">${options(['16', '8'])}</select></label>
     ${field('Host', 'host', 'placeholder="10.255.0.50"')}${field('S-VLAN', 'svlan', 'type="number" min="1" max="4094"')}
     <label class="switch"><input type="checkbox" name="readonly">Solo lectura</label>
   </div>${buttons('Crear')}</form>`);
@@ -40,9 +60,10 @@ export function formPlan() {
 
 export async function formOnt() {
   const { olts } = await api('/olts');
+  chassisByOlt = new Map(olts.map((o) => [o.name, o]));
   openModal('Agregar ONT sin registrar', `<form data-form="ont"><div class="fields">
     ${field('SN *', 'sn', 'required class="mono"', 'full')}
-    <label class="f">OLT *<select name="olt" required>${options(olts.map((o) => o.name))}</select></label>${field('PON *', 'pon', 'required placeholder="0/1/3"')}
+    <label class="f">OLT *<select name="olt" required>${options(olts.map((o) => o.name))}</select></label><label class="f">PON *<select name="pon" required>${ponOptions(olts[0]?.name, false)}</select></label>
   </div>${buttons('Agregar')}</form>`);
 }
 
@@ -53,6 +74,32 @@ export function formSenal({ id, name, rx, fixed }) {
     <p class="muted full" style="margin:0">Normal desde -27 dBm; debil entre -27 y -30; muy debil por debajo. ${fixed ? 'Hoy esta fijada a mano.' : 'Hoy usa el valor calculado por SN.'}</p>
   </div><div id="formerr"></div><div class="actions"><button class="btn" type="button" data-act="close">Cancelar</button>
     ${fixed ? '<button class="btn" type="button" data-act="rx-reset">Quitar valor fijo</button>' : ''}<button class="btn pri">Fijar</button></div></form>`);
+}
+
+// ONT en linea por OLT del ultimo formulario "ONT sin servicio".
+let ontsByOlt = new Map();
+
+const ontOptions = (olt) => {
+  const list = ontsByOlt.get(olt) ?? [];
+  return list.length
+    ? list.map((s) => `<option value="${esc(s.id)}">${esc(s.name)} | ${esc(s.pon)} #${s.ont_id} | ${esc(s.sn)}</option>`).join('')
+    : '<option value="">Sin ONT en linea</option>';
+};
+
+export const fillOnts = (form) => { form.elements.ont.innerHTML = ontOptions(form.elements.olt.value); };
+
+/** Deja una ONT concreta sin servicio, eligiendo la causa. */
+export async function formOntCaida() {
+  const [{ olts }, { services }] = await Promise.all([api('/olts'), api('/servicios?estado=active&limit=1000')]);
+  ontsByOlt = new Map(olts.map((o) => [o.name, []]));
+  for (const s of services) if (s.live.online && !s.outage) ontsByOlt.get(s.olt)?.push(s);
+  const causas = Object.entries(ONT_CAUSAS).map(([k, c], i) =>
+    `<label class="causa"><input type="radio" name="causa" value="${k}" ${i === 0 ? 'checked' : ''}>${icon(ICONS[c.icon])}<b>${c.label}</b><span>${c.hint}</span></label>`).join('');
+  openModal('ONT sin servicio', `<form data-form="ont-caida"><div class="fields">
+    <label class="f">OLT<select name="olt">${options(olts.map((o) => o.name))}</select></label>
+    <label class="f">ONT<select name="ont" required>${ontOptions(olts[0]?.name)}</select></label>
+    <div class="causas full">${causas}</div>
+  </div>${buttons('Dejar sin servicio')}</form>`);
 }
 
 export async function formFalla() {
@@ -84,6 +131,11 @@ export const FORMS = {
   plan: async (f) => { await api('/planes', { method: 'POST', body: clean(f) }); toast('Plan creado'); },
   ont: async (f) => { await api('/ont', { method: 'POST', body: clean(f) }); toast('ONT agregada'); },
   senal: async (f) => { await api(`/servicio/${encodeURIComponent(f.dataset.id)}`, { method: 'POST', body: { rx_power: Number(clean(f).rx_power) } }); toast('Senal fijada'); },
+  'ont-caida': async (f) => {
+    const b = clean(f);
+    await api('/incidentes/ont-sin-servicio', { method: 'POST', body: { id: b.ont, causa: b.causa } });
+    toast('ONT sin servicio');
+  },
   falla: async (f) => {
     const b = clean(f);
     const body = { action: b.action, olt: b.olt, kind: b.kind, message: b.message };

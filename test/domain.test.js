@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { addressFor, parseServiceIp } from '../src/domain/rules.js';
 import { lightClass, opticalFor, rxFor } from '../src/domain/optical.js';
 import { interfaceRows } from '../src/domain/topology.js';
+import { DEFAULT_CHASSIS, buildChassis, ponNames, ponProblem } from '../src/domain/chassis.js';
 import { seriesFor } from '../src/domain/traffic.js';
 import { renderChart } from '../src/infrastructure/png.js';
 
@@ -45,4 +46,27 @@ test('la grafica es un PNG de 897x322', () => {
   assert.deepEqual([...png.subarray(0, 8)], [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
   assert.equal(png.readUInt32BE(16), 897);
   assert.equal(png.readUInt32BE(20), 322);
+});
+
+test('el chasis rechaza PON que no existen y acepta los reales', () => {
+  const x7 = DEFAULT_CHASSIS;
+  assert.equal(ponProblem(x7, '0/1/3'), null);
+  assert.equal(ponProblem(x7, '0/6/15'), null);
+  assert.match(ponProblem(x7, '232/5445/34534'), /frame 232/);
+  assert.match(ponProblem(x7, '0/7/0'), /slot 7/);
+  assert.match(ponProblem(x7, '0/1/16'), /puerto 16/);
+  assert.match(ponProblem(x7, 'abc'), /PON invalido/);
+});
+
+test('buildChassis valida modelo y puertos por tarjeta', () => {
+  assert.deepEqual(buildChassis({ chassis: 'MA5800-X2', ports: '8' }).chassis, { model: 'MA5800-X2', slots: 2, ports: 8 });
+  assert.deepEqual(buildChassis({}).chassis, DEFAULT_CHASSIS);
+  assert.ok(buildChassis({ chassis: 'X99' }).error);
+  assert.ok(buildChassis({ ports: 12 }).error);
+});
+
+test('ponNames lista slot por slot', () => {
+  const names = ponNames({ model: 'MA5800-X2', slots: 2, ports: 8 });
+  assert.equal(names.length, 16);
+  assert.deepEqual([names[0], names[8], names[15]], ['0/0/0', '0/1/0', '0/1/7']);
 });
