@@ -10,7 +10,7 @@ import * as history from '../infrastructure/repositories/history.js';
 import { getFlags } from '../infrastructure/repositories/settings.js';
 import { BngError } from '../domain/errors.js';
 import { normalizeGponSn } from '../domain/sn.js';
-import { oltPlanMessage, parseExpires, parsePon, portsFor, serviceId } from '../domain/rules.js';
+import { autofindPonMismatch, oltPlanMessage, parseExpires, parsePon, portsFor, serviceId } from '../domain/rules.js';
 import { oltSession } from './session.js';
 import { sweep } from './maintenance.js';
 
@@ -116,8 +116,12 @@ export async function addService(input) {
       if (dup) throw new BngError(409, `ONT ${sn} is already registered in OLT '${oltName}'`, { service: dup });
 
       const found = await autofind.getAutofind(c, oltName, sn);
-      if (!found && getFlags().estricto_autofind) {
+      const strict = getFlags().estricto_autofind;
+      if (!found && strict) {
         throw new BngError(404, `ONT ${sn} not found in the autofind table of OLT '${oltName}'`);
+      }
+      if (found && input.pon && strict && autofindPonMismatch(input.pon, found.pon)) {
+        throw new BngError(409, `ONT ${sn} is in the autofind table of OLT '${oltName}' on PON ${found.pon}, not on PON ${String(input.pon).trim()}`);
       }
       const ponName = input.pon || found?.pon;
       if (!ponName) throw new BngError(400, "Parameter 'pon' is required");
