@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { addressFor, cvlanFor, networkFor, oltPlanMessage, parseExpires, parsePon, serviceId } from '../src/domain/rules.js';
+import { addressFor, autofindPonMismatch, cvlanFor, networkFor, oltPlanMessage, parseExpires, parsePon, serviceId } from '../src/domain/rules.js';
 import { canonicalGponSn, normalizeGponSn } from '../src/domain/sn.js';
 
 test('C-VLAN por puerto PON: 100 + tarjeta x 16 + puerto', () => {
@@ -45,4 +45,13 @@ test('service-set con plan: el campo olt confirma el cambio como lo exige el ERP
   assert.match(msg, /moved to the new plan/i);
   assert.doesNotMatch(msg, /not changed/i);
   assert.match(msg, /plan_300_150 \(300\/150 Mbps\)/);
+});
+
+test('autofind estricto: el PON pedido debe ser el PON donde se detecto la ONT', () => {
+  assert.equal(autofindPonMismatch('0/0/0', '0/0/1'), true);
+  assert.equal(autofindPonMismatch('0/1/1', '0/0/1'), true);
+  assert.equal(autofindPonMismatch('0/0/1', '0/0/1'), false);
+  assert.equal(autofindPonMismatch(' 0/0/01 ', '0/0/1'), false, 'normaliza formato');
+  assert.equal(autofindPonMismatch('xx', '0/0/1'), false, 'PON invalido lo rechaza la validacion de formato');
+  assert.equal(autofindPonMismatch('0/0/0', undefined), false);
 });

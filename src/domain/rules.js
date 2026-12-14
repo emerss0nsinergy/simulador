@@ -11,6 +11,17 @@ export function parsePon(pon) {
   return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : null;
 }
 
+/**
+ * [INF] Con autofind estricto la OLT solo registra la ONT en el PON donde la detecto (como una Huawei real).
+ * `true` solo si ambos PON son validos y distintos tras normalizar (`0/0/01` == `0/0/1`); un PON
+ * invalido no es "distinto": lo rechaza despues la validacion de formato con su propio 400.
+ */
+export function autofindPonMismatch(requested, detected) {
+  const a = parsePon(requested);
+  const b = parsePon(detected);
+  return Boolean(a && b) && a.some((v, i) => v !== b[i]);
+}
+
 /** [DOC][VIVO] C-VLAN unica por puerto PON: 100 + tarjeta x 16 + puerto. */
 export function cvlanFor(pon) {
   const p = parsePon(pon);
