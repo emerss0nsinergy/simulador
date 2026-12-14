@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { addressFor, cvlanFor, networkFor, parseExpires, parsePon, serviceId } from '../src/domain/rules.js';
+import { addressFor, cvlanFor, networkFor, oltPlanMessage, parseExpires, parsePon, serviceId } from '../src/domain/rules.js';
 import { canonicalGponSn, normalizeGponSn } from '../src/domain/sn.js';
 
 test('C-VLAN por puerto PON: 100 + tarjeta x 16 + puerto', () => {
@@ -35,4 +35,14 @@ test('expires: vacio o never lo quita; fecha invalida es null', () => {
   assert.equal(parseExpires('31/12/2026'), null);
   const p = parseExpires('2026-12-31 08:00');
   assert.equal(p.at.toISOString(), '2026-12-31T13:00:00.000Z');
+});
+
+test('service-set con plan: el campo olt confirma el cambio como lo exige el ERP', () => {
+  const msg = oltPlanMessage(
+    { sn: '485754431A2B3C4D', olt: 'OLT1', pon: '0/1/3', ont_id: 7 },
+    { name: 'plan_300_150', down_mbps: 300, up_mbps: 150 },
+  );
+  assert.match(msg, /moved to the new plan/i);
+  assert.doesNotMatch(msg, /not changed/i);
+  assert.match(msg, /plan_300_150 \(300\/150 Mbps\)/);
 });

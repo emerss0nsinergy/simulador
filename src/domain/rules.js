@@ -112,3 +112,12 @@ export function formatService(row, { live = false, at = new Date(), stamp } = {}
 
 export const planEnvelope = (plan) =>
   plan ? { name: plan.name, down_mbps: plan.down_mbps, up_mbps: plan.up_mbps, comment: plan.comment } : null;
+
+/**
+ * [INF] Texto del campo `olt` de `service-set` cuando llega `plan`. Contrato deducido del ERP
+ * (`gpon-plan-verification.ts` exige /moved to the new plan/i), no observado en el BNG. Repetir
+ * el mismo plan tambien lo confirma (idempotente, [INF]).
+ */
+export function oltPlanMessage(row, plan) {
+  return `ONT ${row.sn} on ${row.olt} ${row.pon} (ont_id ${row.ont_id}) moved to the new plan ${plan.name} (${plan.down_mbps}/${plan.up_mbps} Mbps)`;
+}

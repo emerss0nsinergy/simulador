@@ -10,7 +10,7 @@ import * as history from '../infrastructure/repositories/history.js';
 import { getFlags } from '../infrastructure/repositories/settings.js';
 import { BngError } from '../domain/errors.js';
 import { normalizeGponSn } from '../domain/sn.js';
-import { parseExpires, parsePon, portsFor, serviceId } from '../domain/rules.js';
+import { oltPlanMessage, parseExpires, parsePon, portsFor, serviceId } from '../domain/rules.js';
 import { oltSession } from './session.js';
 import { sweep } from './maintenance.js';
 
@@ -191,7 +191,8 @@ export async function setService(key, changes) {
 
       const next = Object.keys(patch).length ? await services.patchService(c, row.id, patch) : row;
       await history.addEvent(c, row.id, 'service-set', 'erp', pick(row, TRACKED), pick(next, TRACKED));
-      return withPlan(next, c);
+      const changed = TRACKED.filter((k) => String(row[k] ?? '') !== String(next[k] ?? ''));
+      return { ...(await withPlan(next, c)), changed, ...(plan ? { olt: oltPlanMessage(next, plan) } : {}) };
     }),
   );
 }

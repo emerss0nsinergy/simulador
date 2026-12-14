@@ -41,7 +41,7 @@ const serviceSet = async (q) => {
   const key = need(q, 'id');
   const set = {};
   for (const field of ['name', 'contract', 'comment']) if (q[field] !== undefined) set[field] = str(q[field]) || null;
-  return withEnvelope()(
+  return withEnvelope((r) => ({ changed: r.changed, ...(r.olt ? { olt: r.olt } : {}) }))(
     await provisioning.setService(key, {
       plan: planSpec(q),
       set,
