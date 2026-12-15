@@ -170,15 +170,15 @@ Si un contrato del lote queda con el ERP y el simulador en desacuerdo, es un hal
 ## 7. Limpieza y reinicio
 
 ```bash
-# ERP: simulación y luego borrado real (el vaciado muestra qué borraría)
+# ERP y simulador: simulación y luego borrado real (el vaciado muestra qué borraría)
 bash M7-borrar-lote.sh
 bash M7-borrar-lote.sh SI
 bash M7-borrar-lote.sh SI OLTS      # además elimina SIM-OLT-02 y SIM-OLT-03 si ya no tienen servicios
-# Simulador
+# Solo el simulador (si el ERP ya se limpió)
 node M3-cargar-simulador.mjs --borrar
 ```
 
-M7 hace tres fases en este orden: borra los servicios técnicos del lote, ejecuta el vaciado de contratos existente (`disenos/activos/2026-12-03-vaciado-contratos-prueba.sql`) con los 150 números y por último borra los clientes, planes y OLT del lote. Si cargó otra cantidad, use `CANTIDAD=200 bash M7-borrar-lote.sh SI`. No toca datos que no sean del lote.
+M7 hace cuatro fases en este orden: borra los servicios técnicos del lote, ejecuta el vaciado de contratos existente (`disenos/activos/2026-12-03-vaciado-contratos-prueba.sql`) con los 150 números, borra los clientes, planes y OLT del lote, y por último elimina del simulador los servicios cuyo contrato empieza por `PMORA-` (el simulador debe estar levantado). Si cargó otra cantidad, use `CANTIDAD=200 bash M7-borrar-lote.sh SI`. No toca datos que no sean del lote.
 
 ## 8. Alcance y limitaciones
 
