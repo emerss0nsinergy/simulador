@@ -1,5 +1,5 @@
 -- M7. Limpieza de lo que el vaciado de contratos (disenos/activos/2026-12-03-vaciado-contratos-prueba.sql) no alcanza:
--- servicios tecnicos (su contractRef es texto, sin FK), clientes del lote, planes "PM Internet ..." y, si se pide, las OLT.
+-- puertos NAP y servicios tecnicos (su contractRef es texto, sin FK), clientes del lote, planes "PM Internet ..." y, si se pide, las OLT.
 -- No se usa solo: lo ejecuta M7-borrar-lote.sh en dos fases (antes y despues del vaciado).
 --
 --   fase=antes     borra los servicios tecnicos de los contratos PMORA (necesita que los contratos aun existan)
@@ -21,6 +21,14 @@ SELECT (:'fase' = 'antes') AS es_antes \gset
 \endif
 
 \if :es_antes
+  -- Puertos NAP del lote: se borra la asignacion y el puerto vuelve a FREE (la asignacion apunta al servicio tecnico).
+  WITH n AS (
+    DELETE FROM contract_nap_ports k
+     USING contracts c
+     WHERE k."contractRef" = c.id::text AND c."contractNumber" LIKE 'PMORA-%'
+    RETURNING k."napPortId")
+  UPDATE nap_ports SET status = 'FREE' WHERE id IN (SELECT "napPortId" FROM n);
+
   WITH d AS (
     DELETE FROM technical_services ts
      USING contracts c

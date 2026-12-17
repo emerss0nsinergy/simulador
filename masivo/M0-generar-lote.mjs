@@ -17,6 +17,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { addressFor, cvlanFor, macFor, serviceId } from '../../simulador-bng/src/domain/rules.js';
 import { normalizeGponSn } from '../../simulador-bng/src/domain/sn.js';
+import { PERSONAS } from './M0-nombres.mjs';
 
 const aqui = dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -59,8 +60,15 @@ const entre = ([lo, hi], n) => lo + ((n * 7 + Math.floor(azar() * 1000)) % (hi -
 const q = (v) => (v === null || v === undefined ? 'NULL' : `'${String(v).replace(/'/g, "''")}'`);
 const pad = (n, w = 4) => String(n).padStart(w, '0');
 
-const NOMBRES = ['Andres', 'Camila', 'Carlos', 'Daniela', 'Diego', 'Elena', 'Felipe', 'Gloria', 'Hector', 'Isabel', 'Javier', 'Karen', 'Luis', 'Marta', 'Nicolas', 'Olga', 'Pablo', 'Rosa', 'Sergio', 'Teresa', 'Ursula', 'Victor', 'Wilson', 'Ximena', 'Yolanda', 'Zaira'];
-const APELLIDOS = ['Aguirre', 'Barrera', 'Cardona', 'Duarte', 'Escobar', 'Fajardo', 'Gomez', 'Herrera', 'Insuasty', 'Jaramillo', 'Klinger', 'Londono', 'Munoz', 'Navarro', 'Ortiz', 'Paredes', 'Quintero', 'Rojas', 'Salazar', 'Trujillo', 'Uribe', 'Vargas', 'Zambrano'];
+// Clientes con nombres de personajes y celebridades (M0-nombres.mjs). PMORA-0001 es siempre "Messi Ronaldo"; el resto se mezcla
+// con una semilla propia (no consume `azar`, asi las fechas del lote no cambian) y no se repite mientras haya nombres de sobra.
+const azarNombres = mulberry32(SEMILLA * 7919 + 13);
+const mezclados = PERSONAS.slice(1);
+for (let i = mezclados.length - 1; i > 0; i--) {
+  const j = Math.floor(azarNombres() * (i + 1));
+  [mezclados[i], mezclados[j]] = [mezclados[j], mezclados[i]];
+}
+const ORDEN_NOMBRES = [PERSONAS[0], ...mezclados];
 
 const PLANES = [
   { nombre: 'PM Internet 100M', bng: 'plan_100_50', bajada: 100, subida: 50, precio: 60000 },
@@ -95,8 +103,7 @@ CATEGORIAS.forEach((c, ci) => {
     const snTexto = `HWTC${(0xa0000000 + n).toString(16).toUpperCase()}`;
     const sn = normalizeGponSn(snTexto);
     const [, slot, puerto] = pon.split('/').map(Number);
-    const nombre = NOMBRES[(n * 5) % NOMBRES.length];
-    const apellido = `${APELLIDOS[(n * 3) % APELLIDOS.length]} ${APELLIDOS[(n * 11 + 5) % APELLIDOS.length]}`;
+    const { nombre, apellido } = ORDEN_NOMBRES[(n - 1) % ORDEN_NOMBRES.length];
     contratos.push({
       n, num: `PMORA-${pad(n)}`, cat: c.cat, simEstado: c.sim,
       nombre, apellido, cedula: `99${pad(n, 8)}`, email: `pmora${pad(n)}@example.invalid`, tel: `30090${pad(n, 5)}`,
@@ -137,7 +144,8 @@ const sql = `-- M1. Lote de ${contratos.length} contratos nativos GPON para prue
 -- Crea, todo con identificadores deterministas (md5 del numero de contrato) y en una sola transaccion:
 --   - 3 planes de velocidad (PM Internet 100M/200M/300M) ligados a los planes del simulador, y las OLT SIM-OLT-02/03 si faltan;
 --   - por contrato: cliente, contrato INSTALLED, item del plan, instalacion, servicio tecnico GPON (con el svc_... del
---     simulador), ciclo de facturacion ACTIVE, facturas (1 o 2 pagadas de historial + la vigente), items, impuestos,
+--     simulador), acta inicial, ubicacion SERVICIO del almacen, OT de instalacion COMPLETADO y puerto NAP asignado
+--     (queda OCCUPIED), ciclo de facturacion ACTIVE, facturas (1 o 2 pagadas de historial + la vigente), items, impuestos,
 --     entregas, recibos y pagos, suscripcion del motor de mora (control_plane SINERGY) y la bitacora del corte;
 --   - segun la categoria: preaviso enviado, promesa de pago, ventana sin servicio, congelamiento con su ticket.
 -- Las fechas son relativas a hoy (current_date): se puede ejecutar cualquier dia.
@@ -149,8 +157,10 @@ const sql = `-- M1. Lote de ${contratos.length} contratos nativos GPON para prue
 --   docker exec -i erpsinergy-backend-postgres psql -U erp_user -d erp_sinergy < M1-crear-lote.sql
 -- Otro tenant (por defecto 'sinergy'):  -v tenant=otro-slug
 --
--- Requiere: plantilla de facturacion por defecto, al menos una OLT y un contrato con barrio en el tenant, y el area
--- "Atencion al Cliente" (para el ticket de los congelamientos). Aborta con un mensaje claro si algo falta o si el lote ya existe.
+-- Requiere: plantilla de facturacion por defecto, al menos una OLT y un contrato con barrio en el tenant, el area
+-- "Atencion al Cliente" (para el ticket de los congelamientos), el tipo de ubicacion SERVICIO y tantos puertos NAP libres
+-- como contratos. Aborta con un mensaje claro si algo falta o si el lote ya existe.
+-- Normalmente no se ejecuta a mano: "node M3-cargar-simulador.mjs" aplica este archivo y carga el simulador.
 -- Para borrarlo: M7-borrar-lote.sh.
 
 \\set ON_ERROR_STOP on
@@ -333,6 +343,51 @@ ${contratos.map((c) => `    ('${c.sn}', '${macFor(c.sn)}')`).join(',\n')}
   ) AS v(sn, mac)
  WHERE ts."ontSn" = v.sn AND ts."contractRef" IN (SELECT id::text FROM contracts WHERE "contractNumber" LIKE 'PMORA-%');
 
+-- ── 4b. Lo que deja una instalacion hecha a mano: acta inicial, ubicacion SERVICIO, OT de instalacion y puerto NAP ──
+DO $$
+DECLARE libres int; necesarios int;
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM alm_type_locations WHERE nombre = 'SERVICIO') THEN
+    RAISE EXCEPTION 'Falta el tipo de ubicacion SERVICIO en alm_type_locations';
+  END IF;
+  SELECT count(*) INTO necesarios FROM _c;
+  SELECT count(*) INTO libres FROM nap_ports np WHERE np."tenantId" = (SELECT tenant_id FROM _p) AND np.status = 'FREE';
+  IF libres < necesarios THEN
+    RAISE EXCEPTION 'Faltan puertos NAP libres: el lote necesita % y el tenant tiene %', necesarios, libres;
+  END IF;
+END $$;
+
+INSERT INTO initial_acts (id, "contractId", ssid, "wifiPassword", observations, "tenantId")
+SELECT md5('pmora:act:' || n)::uuid, contract_id, 'PMORA-' || lpad(n::text, 4, '0'), 'pmora' || lpad(n::text, 4, '0'),
+       'Acta inicial de prueba (lote PMORA)', tenant_id
+  FROM _c;
+
+INSERT INTO alm_locations (id, alm_type_locations_id, tenant_id, contract_id)
+SELECT md5('pmora:loc:' || n)::uuid, (SELECT id FROM alm_type_locations WHERE nombre = 'SERVICIO'), tenant_id, contract_id
+  FROM _c;
+
+INSERT INTO "orderWorks" (id, code, title, description, type, priority, status, "scheduledAt", "completedAt", address, "tenantsId", "customerId",
+                          "installationId", "contractId", origin)
+SELECT md5('pmora:ot:' || n)::uuid, 'OT-PM' || lpad(n::text, 4, '0'), 'Instalacion del servicio (lote PMORA)',
+       'OT de instalacion generada por el lote PMORA.', 'INSTALACIÓN'::"orderWorks_type_enum", 'NORMAL'::"orderWorks_priority_enum",
+       'COMPLETADO'::"orderWorks_status_enum", (s_date - make_interval(months => hist))::timestamptz,
+       (s_date - make_interval(months => hist))::timestamptz + interval '3 hours', direccion, tenant_id, client_id, inst_id, contract_id, 'OPERATIONS'
+  FROM _c;
+
+-- Un puerto NAP libre por contrato (en orden de caja y numero de puerto); el puerto pasa a OCCUPIED.
+CREATE TEMP TABLE _nap ON COMMIT DROP AS
+SELECT c.n, np.id AS port_id
+  FROM (SELECT n, row_number() OVER (ORDER BY n) AS rn FROM _c) c
+  JOIN (SELECT np.id, row_number() OVER (ORDER BY nb.name, np."portNumber") AS rn
+          FROM nap_ports np JOIN nap_boxes nb ON nb.id = np."napBoxId"
+         WHERE np."tenantId" = (SELECT tenant_id FROM _p) AND np.status = 'FREE') np ON np.rn = c.rn;
+
+INSERT INTO contract_nap_ports (id, "technicalServiceID", "installationId", "napPortId", "assignedAt", status, "tenantId", "contractRef")
+SELECT md5('pmora:nap:' || c.n)::uuid, c.ts_id, c.inst_id, k.port_id, (c.s_date - make_interval(months => c.hist))::timestamp, 'ACTIVE', c.tenant_id, c.contract_id::text
+  FROM _c c JOIN _nap k ON k.n = c.n;
+
+UPDATE nap_ports SET status = 'OCCUPIED' WHERE id IN (SELECT port_id FROM _nap);
+
 -- ── 5. Ciclo de facturacion ─────────────────────────────────────────────────────────────────────────────────
 -- El periodo vigente empieza 29 dias antes de su vencimiento; la factura siguiente se emite despues de hoy.
 INSERT INTO billing_schedules (id, tenant_id, contract_id, template_id, anchor_date, mode, next_period_index, next_period_start, next_period_end,
@@ -485,6 +540,17 @@ SELECT split_part(c.observations, '|', 2) AS categoria, s.lifecycle_status AS es
  GROUP BY 1, 2, 3, 4 ORDER BY 1, 2;
 
 \\echo
+\\echo '== Registros relacionados creados (esperado: uno por contrato) =='
+SELECT (SELECT count(*) FROM contracts WHERE "contractNumber" LIKE 'PMORA-%') AS contratos,
+       (SELECT count(*) FROM installations i JOIN contracts c ON c.id = i."contractId" WHERE c."contractNumber" LIKE 'PMORA-%') AS instalaciones,
+       (SELECT count(*) FROM initial_acts a JOIN contracts c ON c.id = a."contractId" WHERE c."contractNumber" LIKE 'PMORA-%') AS actas,
+       (SELECT count(*) FROM alm_locations l JOIN contracts c ON c.id = l.contract_id WHERE c."contractNumber" LIKE 'PMORA-%') AS ubicaciones,
+       (SELECT count(*) FROM "orderWorks" o WHERE o.code LIKE 'OT-PM%') AS ot_instalacion,
+       (SELECT count(*) FROM contract_nap_ports n JOIN contracts c ON c.id::text = n."contractRef" WHERE c."contractNumber" LIKE 'PMORA-%') AS puertos_nap,
+       (SELECT count(*) FROM billing_schedules b JOIN contracts c ON c.id = b.contract_id WHERE c."contractNumber" LIKE 'PMORA-%') AS ciclos,
+       (SELECT count(*) FROM service_subscriptions s JOIN contracts c ON c.id = s.contract_id WHERE c."contractNumber" LIKE 'PMORA-%') AS suscripciones;
+
+\\echo
 \\echo '== Contratos por OLT y PON =='
 SELECT o.name AS olt, ts."oltPath" AS pon, count(*) AS contratos
   FROM contracts c JOIN technical_services ts ON ts."contractRef" = c.id::text JOIN olts o ON o.id = ts."oltId"
@@ -497,7 +563,7 @@ SELECT o.name AS olt, ts."oltPath" AS pon, count(*) AS contratos
 \\else
   COMMIT;
   \\echo
-  \\echo 'Lote creado. Siguiente: cargar los servicios en el simulador (M3-cargar-simulador.mjs).'
+  \\echo 'Lote creado en el ERP. Si lo aplico a mano, falta el simulador: node M3-cargar-simulador.mjs --solo-simulador'
 \\endif
 `;
 
@@ -506,4 +572,5 @@ writeFileSync(join(aqui, 'M1-crear-lote.sql'), sql);
 // ── Informe ─────────────────────────────────────────────────────────────────────────────────────────────────
 console.log(`Contratos: ${contratos.length} (semilla ${SEMILLA})`);
 for (const [i, c] of CATEGORIAS.entries()) console.log(`  ${c.cat.padEnd(20)} ${String(cuentas[i]).padStart(4)}   ${c.espera}`);
+if (contratos.length > ORDEN_NOMBRES.length) console.log(`Aviso: hay ${ORDEN_NOMBRES.length} nombres y ${contratos.length} contratos; ${contratos.length - ORDEN_NOMBRES.length} nombres se repiten (agregue gente en M0-nombres.mjs).`);
 console.log('Escritos: M1-crear-lote.sql y M2-servicios-simulador.json');

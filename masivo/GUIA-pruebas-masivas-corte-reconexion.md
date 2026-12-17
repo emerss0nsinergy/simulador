@@ -65,34 +65,32 @@ node M0-generar-lote.mjs --cantidad 200       # otra cantidad (regenera M1 y M2)
 
 Genera `M1-crear-lote.sql` (ERP) y `M2-servicios-simulador.json` (simulador). Es determinista: la misma cantidad y semilla producen siempre lo mismo.
 
-### Paso 2. Simular la carga en el ERP (no guarda nada)
+### Paso 2. Simular la carga (no guarda nada)
 
 ```bash
-docker exec -i erpsinergy-backend-postgres psql -U erp_user -d erp_sinergy -v ON_ERROR_STOP=1 -v simular=1 < M1-crear-lote.sql
+node M3-cargar-simulador.mjs --simular
 ```
 
-Debe terminar sin errores y mostrar el resumen por categoría. Termina con ROLLBACK.
+Ejecuta M1 en el ERP y lo deshace al final (ROLLBACK); no toca el simulador. Debe terminar sin errores y mostrar el resumen por categoría y los registros relacionados (uno por contrato).
 
-### Paso 3. Cargar el lote en el ERP
+### Paso 3. Cargar el lote completo (ERP y simulador)
+
+Antes, cree en el panel del simulador (pestaña de OLT) las OLT SIM-OLT-02 y SIM-OLT-03 si no existen; M3 se detiene con un aviso, sin tocar el ERP, si falta alguna. Luego:
 
 ```bash
-docker exec -i erpsinergy-backend-postgres psql -U erp_user -d erp_sinergy -v ON_ERROR_STOP=1 < M1-crear-lote.sql
+node M3-cargar-simulador.mjs            # ERP (M1) y después simulador (M2)
+node M3-cargar-simulador.mjs --estado   # cuadre: lote en el ERP y en el simulador, por categoría y estado
 ```
 
-Es una sola transacción: o entra todo o no entra nada. Si ya existe algún contrato `PMORA-%`, se detiene para no duplicar. Crea clientes, planes de velocidad, contratos, instalaciones, servicios técnicos, ciclo de facturación, facturas con su entrega, recibos y pagos, suscripciones del motor, preavisos, promesas, ventanas de suspensión, bitácora del motor y los congelamientos SAC con su ticket. También crea en el ERP las OLT SIM-OLT-02 y SIM-OLT-03 si no existen.
+En el ERP es una sola transacción: o entra todo o no entra nada. Por cada contrato crea: cliente, contrato INSTALLED, ítem del plan, instalación, servicio técnico GPON con su sub-servicio INTERNET y su MAC, acta inicial, ubicación SERVICIO del almacén, OT de instalación COMPLETADO, puerto NAP asignado (queda OCCUPIED), ciclo de facturación, facturas con su entrega, recibos y pagos, suscripción del motor de mora, y según la categoría preaviso, promesa, ventana de suspensión, bitácora del corte o congelamiento SAC con su ticket. También crea las OLT SIM-OLT-02 y SIM-OLT-03 y los planes de velocidad si faltan.
 
-### Paso 4. Cargar los servicios en el simulador
+Es repetible: si el lote ya está en el ERP lo omite, y en el simulador solo agrega lo que falte. Si el ERP tiene una cantidad distinta de contratos PMORA a la de `M2-servicios-simulador.json`, se detiene y pide borrar con M7. Opciones: `--solo-erp`, `--solo-simulador`, `--tenant <slug>`.
 
-Antes, cree en el panel del simulador (pestaña de OLT) las OLT SIM-OLT-02 y SIM-OLT-03 si no existen; M3 se detiene con un aviso si falta alguna. Luego:
+Cada servicio del simulador queda con el mismo SN, OLT, PON, IP e id `svc_...` que el servicio técnico del ERP. Los contratos SUSPENDIDO_* y CONGELADO* nacen `suspended` en el BNG; el resto, `active`. Si el simulador devuelve un id distinto al esperado, M3 lo reporta como error.
 
-```bash
-node M3-cargar-simulador.mjs            # crea planes y los 150 servicios
-node M3-cargar-simulador.mjs --estado   # cuadre: servicios del lote por categoría y estado
-```
+Los pasos manuales de antes (`psql ... < M1-crear-lote.sql`) siguen funcionando, pero ya no hacen falta.
 
-Cada servicio queda con el mismo SN, OLT, PON, IP e id `svc_...` que el servicio técnico del ERP. Los contratos SUSPENDIDO_* y CONGELADO* nacen `suspended` en el BNG; el resto, `active`. Si el simulador devuelve un id distinto al esperado, M3 lo reporta como error.
-
-### Paso 5. Verificar el punto de partida
+### Paso 4. Verificar el punto de partida
 
 ```bash
 docker exec -i erpsinergy-backend-postgres psql -U erp_user -d erp_sinergy < M4-estado-lote.sql
