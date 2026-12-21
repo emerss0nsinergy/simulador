@@ -31,6 +31,13 @@
 
 BEGIN;
 SELECT set_config('app.tenant_id', '00000000-0000-0000-0000-000000000000', true);
+-- UUID determinista con version 4 y variante RFC 4122 (md5(...)::uuid a secas lo rechaza @IsUUID() de class-validator).
+CREATE FUNCTION pg_temp.uid(seed text) RETURNS uuid LANGUAGE sql IMMUTABLE AS $$
+  SELECT (substr(h, 1, 12) || '4' || substr(h, 14, 3)
+          || substr('89ab', 1 + (get_byte(decode('0' || substr(h, 17, 1), 'hex'), 0) % 4), 1) || substr(h, 18, 15))::uuid
+    FROM (SELECT md5(seed) AS h) x
+$$;
+
 
 CREATE TEMP TABLE _pagar ON COMMIT DROP AS
 SELECT i.id AS inv_id, i.tenant_id, i.client_id, i.contract_id, i.invoice_number, i.balance AS monto, s.id AS sub_id,
@@ -45,13 +52,13 @@ SELECT i.id AS inv_id, i.tenant_id, i.client_id, i.contract_id, i.invoice_number
           ORDER BY c2."contractNumber" LIMIT :limite::int);
 
 INSERT INTO bill_receipt (id, tenant_id, client_id, invoice_id, receipt_number, receipt_date, status, total_amount, notes, "createdAt", "updatedAt", contract_id)
-SELECT md5('pmora:pago:' || inv_id)::uuid, tenant_id, client_id, inv_id, 'PMPAGO-' || substr(md5(inv_id::text), 1, 10),
+SELECT pg_temp.uid('pmora:pago:' || inv_id), tenant_id, client_id, inv_id, 'PMPAGO-' || substr(md5(inv_id::text), 1, 10),
        current_date, 'POSTED', monto, 'Pago de prueba por SQL (lote PMORA)',
        now() - make_interval(hours => :horas::int), now() - make_interval(hours => :horas::int), contract_id
   FROM _pagar;
 
 INSERT INTO bill_payment (tenant_id, invoice_id, receipt_id, amount, payment_date, method, reference, status, "createdAt", "updatedAt")
-SELECT tenant_id, inv_id, md5('pmora:pago:' || inv_id)::uuid, monto, now() - make_interval(hours => :horas::int), 'EFECTIVO',
+SELECT tenant_id, inv_id, pg_temp.uid('pmora:pago:' || inv_id), monto, now() - make_interval(hours => :horas::int), 'EFECTIVO',
        'PMPAGO-' || substr(md5(inv_id::text), 1, 10), 'SUCCESS', now() - make_interval(hours => :horas::int), now() - make_interval(hours => :horas::int)
   FROM _pagar;
 

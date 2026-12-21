@@ -32,6 +32,13 @@
 BEGIN;
 SELECT set_config('app.tenant_id', '00000000-0000-0000-0000-000000000000', true);
 
+-- UUID determinista con version 4 y variante RFC 4122 (md5(...)::uuid a secas lo rechaza @IsUUID() de class-validator).
+CREATE FUNCTION pg_temp.uid(seed text) RETURNS uuid LANGUAGE sql IMMUTABLE AS $$
+  SELECT (substr(h, 1, 12) || '4' || substr(h, 14, 3)
+          || substr('89ab', 1 + (get_byte(decode('0' || substr(h, 17, 1), 'hex'), 0) % 4), 1) || substr(h, 18, 15))::uuid
+    FROM (SELECT md5(seed) AS h) x
+$$;
+
 -- ── 0. Parametros tomados de la base ────────────────────────────────────────────────────────────────────────
 CREATE TEMP TABLE _p ON COMMIT DROP AS
 SELECT t.id AS tenant_id,
@@ -77,7 +84,7 @@ SELECT p.tenant_id, p.project_id, v.nombre, v.ip::inet, v.nombre,
  WHERE NOT EXISTS (SELECT 1 FROM olts o WHERE o."tenantId" = p.tenant_id AND o.name = v.nombre);
 
 CREATE TEMP TABLE _plan ON COMMIT DROP AS
-SELECT v.idx, md5('pmora:plan:' || v.idx)::uuid AS id, v.nombre, v.bng, v.bajada, v.subida, v.precio
+SELECT v.idx, pg_temp.uid('pmora:plan:' || v.idx) AS id, v.nombre, v.bng, v.bajada, v.subida, v.precio
   FROM (VALUES
     (0, 'PM Internet 100M', 'plan_100_50', 100, 50, 60000),
     (1, 'PM Internet 200M', 'plan_200_100', 200, 100, 80000),
@@ -302,17 +309,17 @@ INSERT INTO _lote VALUES
 CREATE TEMP TABLE _c ON COMMIT DROP AS
 SELECT l.*, p.tenant_id, p.template_id, p.grace, p.min_notice, p.cut_time, p.muni, p.barrio, p.area_id,
        pl.id AS plan_id, pl.nombre AS plan_nombre, pl.bng AS plan_bng, pl.precio AS price,
-       md5('pmora:cli:' || l.n)::uuid AS client_id,
-       md5('pmora:con:' || l.n)::uuid AS contract_id,
-       md5('pmora:itm:' || l.n)::uuid AS item_id,
-       md5('pmora:ins:' || l.n)::uuid AS inst_id,
-       md5('pmora:ts:'  || l.n)::uuid AS ts_id,
-       md5('pmora:sch:' || l.n)::uuid AS sched_id,
-       md5('pmora:sub:' || l.n)::uuid AS sub_id,
-       md5('pmora:frz:' || l.n)::uuid AS freeze_id,
-       md5('pmora:tkt:' || l.n)::uuid AS ticket_id,
-       md5('pmora:win:' || l.n)::uuid AS window_id,
-       md5('pmora:inv:' || l.n || ':' || l.hist)::uuid AS cur_inv_id,
+       pg_temp.uid('pmora:cli:' || l.n) AS client_id,
+       pg_temp.uid('pmora:con:' || l.n) AS contract_id,
+       pg_temp.uid('pmora:itm:' || l.n) AS item_id,
+       pg_temp.uid('pmora:ins:' || l.n) AS inst_id,
+       pg_temp.uid('pmora:ts:'  || l.n) AS ts_id,
+       pg_temp.uid('pmora:sch:' || l.n) AS sched_id,
+       pg_temp.uid('pmora:sub:' || l.n) AS sub_id,
+       pg_temp.uid('pmora:frz:' || l.n) AS freeze_id,
+       pg_temp.uid('pmora:tkt:' || l.n) AS ticket_id,
+       pg_temp.uid('pmora:win:' || l.n) AS window_id,
+       pg_temp.uid('pmora:inv:' || l.n || ':' || l.hist) AS cur_inv_id,
        (current_date + l.due_off) AS due_date,
        (current_date + l.due_off - 29) AS s_date,
        (l.cat NOT IN ('AL_DIA_PAGADA', 'CONGELADO')) AS abierta,
@@ -620,17 +627,17 @@ BEGIN
 END $$;
 
 INSERT INTO initial_acts (id, "contractId", ssid, "wifiPassword", observations, "tenantId")
-SELECT md5('pmora:act:' || n)::uuid, contract_id, 'PMORA-' || lpad(n::text, 4, '0'), 'pmora' || lpad(n::text, 4, '0'),
+SELECT pg_temp.uid('pmora:act:' || n), contract_id, 'PMORA-' || lpad(n::text, 4, '0'), 'pmora' || lpad(n::text, 4, '0'),
        'Acta inicial de prueba (lote PMORA)', tenant_id
   FROM _c;
 
 INSERT INTO alm_locations (id, alm_type_locations_id, tenant_id, contract_id)
-SELECT md5('pmora:loc:' || n)::uuid, (SELECT id FROM alm_type_locations WHERE nombre = 'SERVICIO'), tenant_id, contract_id
+SELECT pg_temp.uid('pmora:loc:' || n), (SELECT id FROM alm_type_locations WHERE nombre = 'SERVICIO'), tenant_id, contract_id
   FROM _c;
 
 INSERT INTO "orderWorks" (id, code, title, description, type, priority, status, "scheduledAt", "completedAt", address, "tenantsId", "customerId",
                           "installationId", "contractId", origin)
-SELECT md5('pmora:ot:' || n)::uuid, 'OT-PM' || lpad(n::text, 4, '0'), 'Instalacion del servicio (lote PMORA)',
+SELECT pg_temp.uid('pmora:ot:' || n), 'OT-PM' || lpad(n::text, 4, '0'), 'Instalacion del servicio (lote PMORA)',
        'OT de instalacion generada por el lote PMORA.', 'INSTALACIÓN'::"orderWorks_type_enum", 'NORMAL'::"orderWorks_priority_enum",
        'COMPLETADO'::"orderWorks_status_enum", (s_date - make_interval(months => hist))::timestamptz,
        (s_date - make_interval(months => hist))::timestamptz + interval '3 hours', direccion, tenant_id, client_id, inst_id, contract_id, 'OPERATIONS'
@@ -645,7 +652,7 @@ SELECT c.n, np.id AS port_id
          WHERE np."tenantId" = (SELECT tenant_id FROM _p) AND np.status = 'FREE') np ON np.rn = c.rn;
 
 INSERT INTO contract_nap_ports (id, "technicalServiceID", "installationId", "napPortId", "assignedAt", status, "tenantId", "contractRef")
-SELECT md5('pmora:nap:' || c.n)::uuid, c.ts_id, c.inst_id, k.port_id, (c.s_date - make_interval(months => c.hist))::timestamp, 'ACTIVE', c.tenant_id, c.contract_id::text
+SELECT pg_temp.uid('pmora:nap:' || c.n), c.ts_id, c.inst_id, k.port_id, (c.s_date - make_interval(months => c.hist))::timestamp, 'ACTIVE', c.tenant_id, c.contract_id::text
   FROM _c c JOIN _nap k ON k.n = c.n;
 
 UPDATE nap_ports SET status = 'OCCUPIED' WHERE id IN (SELECT port_id FROM _nap);
@@ -666,7 +673,7 @@ SELECT sched_id, tenant_id, contract_id, template_id,
 CREATE TEMP TABLE _inv ON COMMIT DROP AS
 SELECT c.n, c.num, c.tenant_id, c.contract_id, c.client_id, c.sched_id, c.item_id, c.cat, c.email, c.plan_nombre, c.price, c.grace, c.min_notice,
        k AS idx, (k = c.hist) AS vigente,
-       md5('pmora:inv:' || c.n || ':' || k)::uuid AS inv_id,
+       pg_temp.uid('pmora:inv:' || c.n || ':' || k) AS inv_id,
        (c.s_date - make_interval(months => c.hist - k))::date AS s_k,
        CASE WHEN k = c.hist THEN c.due_date ELSE (c.s_date - make_interval(months => c.hist - k))::date + 29 END AS due_k,
        CASE WHEN k < c.hist THEN 'PAID'
@@ -715,12 +722,12 @@ SELECT tenant_id, inv_id, 'EMAIL', email, 'Documento de cobro de servicios INT-P
 
 -- Recibos y pagos de las facturas pagadas (y del abono de las parciales).
 INSERT INTO bill_receipt (id, tenant_id, client_id, invoice_id, receipt_number, receipt_date, status, total_amount, notes, "createdAt", "updatedAt", contract_id)
-SELECT md5('pmora:rec:' || n || ':' || idx)::uuid, tenant_id, client_id, inv_id, 'PMREC-' || lpad(n::text, 4, '0') || '-' || idx,
+SELECT pg_temp.uid('pmora:rec:' || n || ':' || idx), tenant_id, client_id, inv_id, 'PMREC-' || lpad(n::text, 4, '0') || '-' || idx,
        (pago_at AT TIME ZONE 'America/Bogota')::date, 'POSTED', pagado, 'Pago de prueba (lote PMORA)', pago_at, pago_at, contract_id
   FROM _inv WHERE pagado > 0;
 
 INSERT INTO bill_payment (tenant_id, invoice_id, receipt_id, amount, payment_date, method, reference, status, "createdAt", "updatedAt")
-SELECT tenant_id, inv_id, md5('pmora:rec:' || n || ':' || idx)::uuid, pagado, pago_at, 'EFECTIVO', 'PMREC-' || lpad(n::text, 4, '0') || '-' || idx,
+SELECT tenant_id, inv_id, pg_temp.uid('pmora:rec:' || n || ':' || idx), pagado, pago_at, 'EFECTIVO', 'PMREC-' || lpad(n::text, 4, '0') || '-' || idx,
        'SUCCESS', pago_at, pago_at
   FROM _inv WHERE pagado > 0;
 

@@ -132,3 +132,15 @@ export const planEnvelope = (plan) =>
 export function oltPlanMessage(row, plan) {
   return `ONT ${row.sn} on ${row.olt} ${row.pon} (ont_id ${row.ont_id}) moved to the new plan ${plan.name} (${plan.down_mbps}/${plan.up_mbps} Mbps)`;
 }
+
+/**
+ * [INF] Texto del campo `olt` de `service-del`. La doc dice que existe y que informa del paso OLT aunque falle
+ * (el registro del router se borra igual), pero no publica el texto. `oltUp:false` solo importa sin `keepOnt`:
+ * con `keep_ont` no hay paso OLT que pueda fallar.
+ */
+export function oltDeleteMessage(row, { keepOnt, oltUp }) {
+  const where = `${row.olt} ${row.pon} (ont_id ${row.ont_id})`;
+  if (keepOnt) return `ONT ${row.sn} kept registered on ${where}`;
+  if (!oltUp) return `OLT ${row.olt} did not respond: ONT ${row.sn} was not removed from ${where}`;
+  return `ONT ${row.sn} removed from ${where} with its service-ports`;
+}

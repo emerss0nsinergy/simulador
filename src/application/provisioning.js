@@ -10,7 +10,7 @@ import * as history from '../infrastructure/repositories/history.js';
 import { getFlags } from '../infrastructure/repositories/settings.js';
 import { BngError } from '../domain/errors.js';
 import { normalizeGponSn } from '../domain/sn.js';
-import { autofindPonMismatch, oltPlanMessage, parseExpires, parsePon, portsFor, serviceId } from '../domain/rules.js';
+import { autofindPonMismatch, oltDeleteMessage, oltPlanMessage, parseExpires, parsePon, portsFor, serviceId } from '../domain/rules.js';
 import { oltSession } from './session.js';
 import { sweep } from './maintenance.js';
 
@@ -24,12 +24,12 @@ const TRACKED = ['state', 'plan', 'name', 'contract', 'comment', 'ref', 'expires
 const withPlan = async (row, c = pool) => ({ service: row, plan: await plans.getPlan(c, row.plan) });
 
 /** [INF] Escribir en una OLT de solo lectura, de otro operador o sin respuesta falla. */
-function guardOltWrite(olt, name) {
+function guardOltWrite(olt, name, { allowDown = false } = {}) {
   if (!olt) throw new BngError(404, `No OLT '${name}' registered`);
   if (olt.readonly || olt.operator) {
     throw new BngError(403, `OLT '${olt.name}' is not writable (${olt.readonly ? 'readonly' : 'operator'})`);
   }
-  if (!olt.up) throw new BngError(502, `OLT '${olt.name}' did not respond`);
+  if (!olt.up && !allowDown) throw new BngError(502, `OLT '${olt.name}' did not respond`);
 }
 
 /** `spec`: { name } o { down, up } (se crea `plan_<down>_<up>`). `required` exige uno de los dos. */
@@ -207,12 +207,15 @@ export async function deleteService(key, { keepOnt = false } = {}) {
     tx(async (c) => {
       const row = await services.findService(c, found.id, { forUpdate: true });
       if (!row) throw new BngError(404, `No service '${found.id}'`);
-      guardOltWrite(await olts.getOlt(row.olt, c), row.olt);
+      // [DOC] El registro del router se borra aunque falle el paso OLT: una OLT caida no impide la baja,
+      // solo queda dicho en `olt` que la ONT no se retiro.
+      const olt = await olts.getOlt(row.olt, c);
+      guardOltWrite(olt, row.olt, { allowDown: true });
       await services.deleteService(c, row.id);
       // [INF] `keep_ont` deja la ONT registrada: vuelve a la lista de ONT sin servicio.
       if (keepOnt) await autofind.putAutofind(c, { olt: row.olt, sn: row.sn, pon: row.pon, ...row.ont });
       await history.addEvent(c, row.id, 'service-del', 'erp', pick(row, TRACKED), null);
-      return row.id;
+      return { row, olt: oltDeleteMessage(row, { keepOnt, oltUp: olt.up }) };
     }),
   );
 }

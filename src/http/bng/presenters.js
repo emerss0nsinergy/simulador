@@ -11,6 +11,10 @@ export const serviceView = (row, live = true) => formatService(row, { live, at: 
 /** Sobre `{service, plan}` que devuelven service-get/add/set/suspend/resume. */
 export const envelope = ({ service, plan }, extra = {}) => ok({ service: serviceView(service), plan: planEnvelope(plan), ...extra });
 
+/** [DOC] `service-del`: `{ok, code, message, olt, service:{id, name, state}}`; `state` es el que tenia al borrarse [INF]. */
+export const serviceDeleted = ({ row, olt }) =>
+  ok({ message: 'Service deleted', olt, service: { id: row.id, name: row.name, state: row.state } });
+
 export const status = () =>
   ok({
     api: 'DTVSOL DHCP API v1.0',

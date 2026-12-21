@@ -71,7 +71,7 @@ export const actions = {
   'service-get': async (q) => withEnvelope()(await provisioning.getService(need(q, 'id'))),
   'service-add': serviceAdd,
   'service-set': serviceSet,
-  'service-del': async (q) => present.ok({ deleted: await provisioning.deleteService(need(q, 'id'), { keepOnt: bool(q.keep_ont) }) }),
+  'service-del': async (q) => present.serviceDeleted(await provisioning.deleteService(need(q, 'id'), { keepOnt: bool(q.keep_ont) })),
   'service-suspend': stateChange('service-suspend', 'suspended'),
   'service-resume': stateChange('service-resume', 'active'),
 

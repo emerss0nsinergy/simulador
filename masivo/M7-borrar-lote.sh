@@ -35,5 +35,5 @@ if [ "${1:-}" = "SI" ]; then
   BORRADOS="$("${SIMDB[@]}" -c "WITH d AS (DELETE FROM service_events WHERE service_id = ANY(string_to_array('$IDS', ',')) RETURNING 1) SELECT count(*) FROM d")"
   echo "Eventos de historial del lote eliminados del simulador: $BORRADOS"
 else
-  echo "(simulacion) $(node M3-cargar-simulador.mjs --estado | head -1); eventos de historial a borrar: $EVENTOS"
+  echo "(simulacion) $(node M3-cargar-simulador.mjs --estado | grep -m1 '^Simulador'); eventos de historial a borrar: $EVENTOS"
 fi

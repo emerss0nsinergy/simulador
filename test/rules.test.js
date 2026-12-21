@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { addressFor, autofindPonMismatch, cvlanFor, networkFor, oltPlanMessage, parseExpires, parsePon, serviceId } from '../src/domain/rules.js';
+import { addressFor, autofindPonMismatch, cvlanFor, networkFor, oltDeleteMessage, oltPlanMessage, parseExpires, parsePon, serviceId } from '../src/domain/rules.js';
 import { canonicalGponSn, normalizeGponSn } from '../src/domain/sn.js';
 
 test('C-VLAN por puerto PON: 100 + tarjeta x 16 + puerto', () => {
@@ -54,4 +54,13 @@ test('autofind estricto: el PON pedido debe ser el PON donde se detecto la ONT',
   assert.equal(autofindPonMismatch(' 0/0/01 ', '0/0/1'), false, 'normaliza formato');
   assert.equal(autofindPonMismatch('xx', '0/0/1'), false, 'PON invalido lo rechaza la validacion de formato');
   assert.equal(autofindPonMismatch('0/0/0', undefined), false);
+});
+
+test('service-del: el campo olt dice si la ONT se retiro, se conservo o la OLT no respondio', () => {
+  const row = { sn: '485754431A2B3C4D', olt: 'OLT1', pon: '0/1/3', ont_id: 7 };
+  assert.match(oltDeleteMessage(row, { keepOnt: false, oltUp: true }), /removed from OLT1 0\/1\/3 \(ont_id 7\) with its service-ports/);
+  assert.match(oltDeleteMessage(row, { keepOnt: true, oltUp: true }), /kept registered/);
+  assert.match(oltDeleteMessage(row, { keepOnt: false, oltUp: false }), /did not respond.*was not removed/);
+  // Con keep_ont no hay paso OLT que pueda fallar.
+  assert.match(oltDeleteMessage(row, { keepOnt: true, oltUp: false }), /kept registered/);
 });
