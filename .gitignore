@@ -3,3 +3,6 @@ node_modules/
 # Los exports de ISP-365 traen numeros de contrato y seriales: nunca al repositorio.
 datos/*
 !datos/.gitkeep
+# Variantes del .env (servidor, etc.); solo el ejemplo se versiona
+.env.*
+!.env.example

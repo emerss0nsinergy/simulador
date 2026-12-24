@@ -5,3 +5,5 @@ test
 *.md
 docker-compose.yml
 Dockerfile
+.env.*
+!.env.example
