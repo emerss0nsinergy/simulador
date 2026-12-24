@@ -5,6 +5,7 @@ import { servicios } from './servicios.js';
 import { catalogo } from './catalogo.js';
 import { redes } from './redes.js';
 import { incidentes } from './incidentes.js';
+import { instantaneas } from './instantaneas.js';
 
 /** API de control del simulador (no existe en el BNG real), montada en /__sim. */
 export const control = Router();
@@ -16,4 +17,4 @@ control.use((req, res, next) => {
   next();
 });
 
-control.use(escenario, servicios, catalogo, redes, incidentes);
+control.use(escenario, servicios, catalogo, redes, incidentes, instantaneas);

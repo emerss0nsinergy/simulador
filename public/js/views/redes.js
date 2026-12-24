@@ -1,4 +1,4 @@
-import { api, esc, kpi, view } from '../core.js';
+import { api, esc, icon, ICONS, kpi, view } from '../core.js';
 
 // Pools IP (un /24 por PON) e interfaces del router.
 
@@ -24,11 +24,16 @@ export async function renderRedes() {
         : `<i class="c" title="${esc(`${ip} | libre`)}"></i>`;
     }).join('');
     return `<div class="card pool">
-      <div class="head"><b>${esc(r.olt)}</b><span class="mono muted">PON ${esc(r.pon)}</span><span class="sp"></span><span class="chip blue"><i></i>${esc(r.iface)}</span></div>
+      <div class="head"><b>${esc(r.olt)}</b><span class="mono muted">PON ${esc(r.pon)}</span><span class="sp"></span>${r.libres === 0 ? '<span class="chip red"><i></i>Lleno</span>' : ''}${r.blocked ? '<span class="chip amber"><i></i>Bloqueado</span>' : ''}<span class="chip blue"><i></i>${esc(r.iface)}</span></div>
       <div class="mono muted">${esc(r.network)} | gateway ${esc(r.gateway)} | ${esc(r.range.first)} a ${esc(r.range.last)}</div>
       <div class="bar-row" style="grid-template-columns:1fr 78px"><div class="bar">${Object.keys(SLOTS).map((st) => `<i style="width:${(n(st) / r.pool_size) * 100}%;background:${SLOTS[st][1]}"></i>`).join('')}</div><b>${r.ocupados}/${r.pool_size}</b></div>
       <div class="cells">${cells}</div>
-      <div class="muted">${r.libres} libres${r.blocked ? ' | pool bloqueado' : ''}</div>
+      <div class="row"><span class="muted">${r.libres} libres${r.relleno ? ` | ${r.relleno} de relleno` : ''}</span><span class="sp"></span>
+        <div class="chips">
+          ${r.libres ? `<button class="btn sm" title="Llenar el pool con servicios de relleno" data-act="pool-fill" data-olt="${esc(r.olt)}" data-pon="${esc(r.pon)}">${icon(ICONS.plus)}</button>` : ''}
+          ${r.relleno ? `<button class="btn sm" title="Quitar el relleno" data-act="pool-release" data-olt="${esc(r.olt)}" data-pon="${esc(r.pon)}">${icon(ICONS.trash)}</button>` : ''}
+          <button class="btn sm" title="${r.blocked ? 'Habilitar el PON' : 'Bloquear el PON (el alta responde 409)'}" data-act="pool-block" data-v="${r.blocked ? '0' : '1'}" data-olt="${esc(r.olt)}" data-pon="${esc(r.pon)}">${icon(r.blocked ? ICONS.unlock : ICONS.lock)}</button>
+        </div></div>
     </div>`;
   };
   view(`<div class="toolbar">

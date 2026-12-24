@@ -8,6 +8,7 @@ import * as clock from '../domain/clock.js';
 import { BngError } from '../domain/errors.js';
 import { ensureDefaults } from './catalog.js';
 import { sweep } from './maintenance.js';
+import { saveAuto } from './snapshots.js';
 
 // Control del simulador mismo (no existe en el BNG real): estado general, reloj, banderas, reinicio y consultas de rastro.
 
@@ -35,6 +36,7 @@ export async function estado() {
 
 /** Vacia el escenario; con `todo` tambien PON, planes, OLT y reglas de fallo (y vuelve a crear los valores por defecto). */
 export async function resetScenario(opts = {}) {
+  await saveAuto();
   await tx(async (c) => {
     await services.resetScenario(c, { todo: flag(opts.todo), bitacora: flag(opts.bitacora) });
     if (flag(opts.todo)) await ensureDefaults(c);

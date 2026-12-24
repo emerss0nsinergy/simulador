@@ -6,7 +6,7 @@ import { renderRedes, renderInterfaces, R } from './views/redes.js';
 import { renderFallos, E } from './views/fallos.js';
 import { renderPlanes, renderOnt } from './views/catalogo.js';
 import { renderBitacora } from './views/bitacora.js';
-import { FORMS, fillOnts, fillPons, formFalla, formOlt, formOnt, formOntCaida, formPlan, formSenal, formServicio } from './forms.js';
+import { FORMS, fillOnts, fillPons, formFalla, formInstantanea, formOlt, formOnt, formOntCaida, formPlan, formSenal, formServicio } from './forms.js';
 import { scheduleRefresh, startStream } from './stream.js';
 
 // Punto de entrada: registra las pestanas y reparte los eventos de la pagina.
@@ -77,6 +77,12 @@ const ACT = {
   'svc-del': (el) => confirm('Eliminar este servicio?') && run(() => del(`/servicios/${enc(el.dataset.id)}`), 'Servicio eliminado'),
   'svc-rx': (el) => formSenal({ id: el.dataset.id, name: el.dataset.name, rx: el.dataset.rx, fixed: el.dataset.fix === 'true' }),
   'rx-reset': () => run(async () => { await post(`/servicio/${enc($('form[data-form=senal]').dataset.id)}`, { rx_power: null }); closeModal(); }, 'Senal restaurada'),
+  'pool-fill': (el) => confirm(`Llenar el PON ${el.dataset.pon} de ${el.dataset.olt}?`) && run(() => post('/redes/llenar', { olt: el.dataset.olt, pon: el.dataset.pon }), 'PON lleno'),
+  'pool-release': (el) => run(() => post('/redes/liberar-relleno', { olt: el.dataset.olt, pon: el.dataset.pon }), 'Relleno retirado'),
+  'pool-block': (el) => run(() => post('/redes/bloquear', { olt: el.dataset.olt, pon: el.dataset.pon, blocked: el.dataset.v === '1' }), el.dataset.v === '1' ? 'PON bloqueado' : 'PON habilitado'),
+  'snap-new': formInstantanea,
+  'snap-restore': (el) => confirm(`Restaurar la instantanea ${el.dataset.id}? Reemplaza el escenario, el reloj y las banderas actuales.`) && run(() => post(`/instantaneas/${enc(el.dataset.id)}/restaurar`), 'Estado restaurado'),
+  'snap-del': (el) => confirm(`Eliminar la instantanea ${el.dataset.id}?`) && run(() => del(`/instantaneas/${enc(el.dataset.id)}`), 'Instantanea eliminada'),
   'olt-new': formOlt,
   'olt-del': (el) => confirm(`Eliminar la OLT ${el.dataset.id}?`) && run(() => del(`/olts/${enc(el.dataset.id)}`), 'OLT eliminada'),
   'plan-new': formPlan,

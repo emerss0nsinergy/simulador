@@ -40,6 +40,15 @@ export async function formServicio() {
   </div>${buttons('Crear')}</form>`);
 }
 
+export function formInstantanea() {
+  openModal('Guardar instantanea', `<form data-form="instantanea"><div class="fields">
+    ${field('Nombre *', 'nombre', 'required pattern="[a-z0-9_]{2,40}" placeholder="antes_de_migrar" class="mono"', 'full')}
+    ${field('Etiqueta', 'etiqueta', 'placeholder="Opcional"', 'full')}
+    <label class="switch"><input type="checkbox" name="reemplazar">Reemplazar si existe</label>
+    <label class="switch"><input type="checkbox" name="incluir_bitacora">Incluir bitacora</label>
+  </div>${buttons('Guardar')}</form>`);
+}
+
 export function formOlt() {
   openModal('Nueva OLT', `<form data-form="olt"><div class="fields">
     ${field('Nombre *', 'name', 'required placeholder="OLT-PRUEBA-01"', 'full')}
@@ -127,6 +136,7 @@ export const FORMS = {
     try { await api('/estado'); closeModal(); hooks.show(); start(); } catch (e) { app.key = ''; sessionStorage.removeItem('simKey'); throw e; }
   },
   servicio: async (f) => { await api('/servicios', { method: 'POST', body: clean(f) }); toast('Servicio creado'); },
+  instantanea: async (f) => { await api('/instantaneas', { method: 'POST', body: clean(f) }); toast('Instantanea guardada'); },
   olt: async (f) => { await api('/olts', { method: 'POST', body: clean(f) }); toast('OLT creada'); },
   plan: async (f) => { await api('/planes', { method: 'POST', body: clean(f) }); toast('Plan creado'); },
   ont: async (f) => { await api('/ont', { method: 'POST', body: clean(f) }); toast('ONT agregada'); },

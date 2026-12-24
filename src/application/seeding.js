@@ -13,6 +13,7 @@ import { normalizeGponSn } from '../domain/sn.js';
 import { PON_POOL, cvlanFor, networkFor, parsePon, portsFor, serviceId } from '../domain/rules.js';
 import { CASOS, mulberry32, parseRows, pickCaso, planFromName, syntheticRows } from '../domain/seedData.js';
 import { ensureDefaults } from './catalog.js';
+import { saveAuto } from './snapshots.js';
 
 // ── Carga de insumos ──────────────────────────────────────────────────────
 
@@ -196,6 +197,7 @@ export async function runSeed({ origen = 'export', archivo, perfil = 'migracion-
   } else {
     throw new BngError(400, "'origen' debe ser 'export' o 'sintetico'");
   }
+  await saveAuto();
   const resumen = await sembrar({ filas, perfil: profile, semilla: seed, origen, huella });
   return { perfil: profile.nombre ?? perfil, ...resumen };
 }
