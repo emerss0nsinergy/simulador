@@ -52,7 +52,9 @@ services:
       DB_NAME: ${DB_NAME:-simbng}
     ports:
       # Puerto del servidor: PORT del archivo .env; sin .env (o sin PORT) usa 8090. Dentro del contenedor siempre es 8090.
-      - "127.0.0.1:${PORT:-8090}:8090"
+      # Interfaz: BIND_HOST del .env; por defecto solo el propio equipo. Para abrirlo a la red (0.0.0.0 o una IP) cambie
+      # antes SIM_API_KEY: la llave por defecto es publica.
+      - "${BIND_HOST:-127.0.0.1}:${PORT:-8090}:8090"
     volumes:
       # Exports de ISP-365 para sembrar (POST /__sim/sembrar con "archivo": "datos/isp365.csv")
       - ./datos:/app/datos:ro
