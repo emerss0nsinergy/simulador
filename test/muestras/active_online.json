@@ -1,0 +1,289 @@
+{
+ "route": "/api",
+ "action": "active",
+ "status": 200,
+ "type": "application/json",
+ "shape": {
+  "t": [
+   "object"
+  ],
+  "k": {
+   "summary": {
+    "t": [
+     "object"
+    ],
+    "k": {
+     "registered": {
+      "t": [
+       "integer"
+      ]
+     },
+     "services": {
+      "t": [
+       "integer"
+      ]
+     },
+     "online": {
+      "t": [
+       "integer"
+      ]
+     },
+     "recent": {
+      "t": [
+       "integer"
+      ]
+     },
+     "offline": {
+      "t": [
+       "integer"
+      ]
+     },
+     "dynamic_active_leases": {
+      "t": [
+       "integer"
+      ]
+     }
+    }
+   },
+   "clients": {
+    "t": [
+     "array"
+    ],
+    "of": {
+     "t": [
+      "object"
+     ],
+     "k": {
+      "mac": {
+       "t": [
+        "string"
+       ]
+      },
+      "ip": {
+       "t": [
+        "string"
+       ]
+      },
+      "ipv6": {
+       "t": [
+        "null"
+       ],
+       "opt": true
+      },
+      "plan": {
+       "t": [
+        "null"
+       ],
+       "opt": true
+      },
+      "shaper": {
+       "t": [
+        "string"
+       ],
+       "opt": true
+      },
+      "suspended": {
+       "t": [
+        "boolean"
+       ],
+       "opt": true
+      },
+      "auto_suspended": {
+       "t": [
+        "boolean"
+       ],
+       "opt": true
+      },
+      "expires": {
+       "t": [
+        "null"
+       ],
+       "opt": true
+      },
+      "hostname": {
+       "t": [
+        "string"
+       ]
+      },
+      "network": {
+       "t": [
+        "string"
+       ],
+       "opt": true
+      },
+      "network6": {
+       "t": [
+        "null"
+       ],
+       "opt": true
+      },
+      "iface": {
+       "t": [
+        "string"
+       ]
+      },
+      "gateway": {
+       "t": [
+        "string"
+       ],
+       "opt": true
+      },
+      "comment": {
+       "t": [
+        "string"
+       ],
+       "opt": true
+      },
+      "created": {
+       "t": [
+        "string"
+       ],
+       "opt": true
+      },
+      "status": {
+       "t": [
+        "string"
+       ],
+       "vals": [
+        "online"
+       ]
+      },
+      "neigh_state": {
+       "t": [
+        "string"
+       ],
+       "vals": [
+        "REACHABLE",
+        "DELAY"
+       ]
+      },
+      "seen_mac": {
+       "t": [
+        "string"
+       ]
+      },
+      "mac_mismatch": {
+       "t": [
+        "boolean"
+       ]
+      },
+      "ipv6_actual": {
+       "t": [
+        "string"
+       ],
+       "opt": true
+      },
+      "ipv6_all": {
+       "t": [
+        "array"
+       ],
+       "of": {
+        "t": [
+         "string"
+        ]
+       },
+       "opt": true
+      },
+      "prefix6_delegated": {
+       "t": [
+        "array"
+       ],
+       "of": {
+        "t": [
+         "string"
+        ]
+       },
+       "opt": true
+      },
+      "device": {
+       "t": [
+        "string"
+       ],
+       "opt": true
+      },
+      "service": {
+       "t": [
+        "string"
+       ]
+      },
+      "service_state": {
+       "t": [
+        "string"
+       ],
+       "vals": [
+        "active"
+       ]
+      },
+      "adopted": {
+       "t": [
+        "boolean"
+       ]
+      }
+     }
+    }
+   },
+   "dynamic_leases": {
+    "t": [
+     "array"
+    ],
+    "of": {
+     "t": [
+      "object"
+     ],
+     "k": {
+      "ip": {
+       "t": [
+        "string"
+       ]
+      },
+      "state": {
+       "t": [
+        "string"
+       ],
+       "vals": [
+        "active"
+       ]
+      },
+      "mac": {
+       "t": [
+        "string"
+       ]
+      },
+      "ends": {
+       "t": [
+        "string"
+       ]
+      },
+      "neigh_state": {
+       "t": [
+        "string",
+        "null"
+       ],
+       "vals": [
+        "REACHABLE",
+        "STALE",
+        "DELAY",
+        "FAILED"
+       ]
+      },
+      "online": {
+       "t": [
+        "boolean"
+       ],
+       "vals": [
+        true,
+        false
+       ]
+      },
+      "hostname": {
+       "t": [
+        "string"
+       ],
+       "opt": true
+      }
+     }
+    }
+   }
+  }
+ }
+}

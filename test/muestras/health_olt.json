@@ -1,0 +1,163 @@
+{
+ "route": "/health",
+ "action": null,
+ "status": 200,
+ "type": "application/json",
+ "shape": {
+  "t": [
+   "object"
+  ],
+  "k": {
+   "ok": {
+    "t": [
+     "boolean"
+    ],
+    "vals": [
+     true
+    ]
+   },
+   "generated": {
+    "t": [
+     "string"
+    ]
+   },
+   "area": {
+    "t": [
+     "string"
+    ],
+    "vals": [
+     "olt"
+    ]
+   },
+   "health": {
+    "t": [
+     "object"
+    ],
+    "k": {
+     "olts": {
+      "t": [
+       "array"
+      ],
+      "of": {
+       "t": [
+        "object"
+       ],
+       "k": {
+        "name": {
+         "t": [
+          "string"
+         ]
+        },
+        "operator": {
+         "t": [
+          "boolean"
+         ]
+        },
+        "readonly": {
+         "t": [
+          "boolean"
+         ]
+        },
+        "new_ours": {
+         "t": [
+          "boolean"
+         ]
+        },
+        "collector": {
+         "t": [
+          "object"
+         ],
+         "k": {
+          "ok": {
+           "t": [
+            "boolean"
+           ],
+           "vals": [
+            true
+           ]
+          },
+          "at": {
+           "t": [
+            "string"
+           ]
+          },
+          "age_s": {
+           "t": [
+            "integer"
+           ]
+          },
+          "took_ms": {
+           "t": [
+            "integer"
+           ]
+          },
+          "error": {
+           "t": [
+            "null"
+           ]
+          },
+          "watched": {
+           "t": [
+            "integer"
+           ]
+          }
+         }
+        },
+        "ports": {
+         "t": [
+          "integer"
+         ]
+        },
+        "ports_in_use": {
+         "t": [
+          "integer"
+         ]
+        },
+        "ports_dark": {
+         "t": [
+          "array"
+         ],
+         "of": {
+          "t": [
+           "string"
+          ]
+         }
+        },
+        "boards": {
+         "t": [
+          "integer"
+         ]
+        },
+        "onts": {
+         "t": [
+          "integer"
+         ]
+        },
+        "online": {
+         "t": [
+          "integer"
+         ]
+        },
+        "waiting": {
+         "t": [
+          "integer"
+         ]
+        },
+        "autofind_unavailable": {
+         "t": [
+          "null"
+         ]
+        },
+        "errors": {
+         "t": [
+          "array"
+         ]
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

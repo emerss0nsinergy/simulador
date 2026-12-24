@@ -1,0 +1,148 @@
+{
+ "route": "/api",
+ "action": "ip-info",
+ "status": 200,
+ "type": "application/json",
+ "shape": {
+  "t": [
+   "object"
+  ],
+  "k": {
+   "ok": {
+    "t": [
+     "boolean"
+    ],
+    "vals": [
+     true
+    ]
+   },
+   "code": {
+    "t": [
+     "integer"
+    ]
+   },
+   "count": {
+    "t": [
+     "integer"
+    ]
+   },
+   "networks": {
+    "t": [
+     "array"
+    ],
+    "of": {
+     "t": [
+      "object"
+     ],
+     "k": {
+      "network": {
+       "t": [
+        "string"
+       ]
+      },
+      "iface": {
+       "t": [
+        "string"
+       ]
+      },
+      "gateway": {
+       "t": [
+        "string"
+       ]
+      },
+      "total_assignable": {
+       "t": [
+        "integer"
+       ]
+      },
+      "used_count": {
+       "t": [
+        "integer"
+       ]
+      },
+      "free_count": {
+       "t": [
+        "integer"
+       ]
+      },
+      "next_free": {
+       "t": [
+        "array"
+       ],
+       "of": {
+        "t": [
+         "string"
+        ]
+       }
+      },
+      "used": {
+       "t": [
+        "array"
+       ],
+       "of": {
+        "t": [
+         "object"
+        ],
+        "k": {
+         "ip": {
+          "t": [
+           "string"
+          ]
+         },
+         "mac": {
+          "t": [
+           "string"
+          ]
+         },
+         "hostname": {
+          "t": [
+           "string"
+          ]
+         },
+         "service": {
+          "t": [
+           "string"
+          ],
+          "opt": true
+         }
+        }
+       }
+      },
+      "unregistered_seen": {
+       "t": [
+        "array"
+       ],
+       "of": {
+        "t": [
+         "object"
+        ],
+        "k": {
+         "ip": {
+          "t": [
+           "string"
+          ]
+         },
+         "mac": {
+          "t": [
+           "string"
+          ]
+         },
+         "neigh_state": {
+          "t": [
+           "string"
+          ],
+          "vals": [
+           "STALE",
+           "REACHABLE",
+           "DELAY"
+          ]
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

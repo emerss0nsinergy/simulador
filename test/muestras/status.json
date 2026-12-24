@@ -1,0 +1,66 @@
+{
+ "route": "/api",
+ "action": "status",
+ "status": 200,
+ "type": "application/json",
+ "shape": {
+  "t": [
+   "object"
+  ],
+  "k": {
+   "api": {
+    "t": [
+     "string"
+    ]
+   },
+   "router_version": {
+    "t": [
+     "string"
+    ]
+   },
+   "dhcp_service": {
+    "t": [
+     "string"
+    ],
+    "vals": [
+     "running"
+    ]
+   },
+   "total_clients": {
+    "t": [
+     "integer"
+    ]
+   },
+   "online_clients": {
+    "t": [
+     "integer"
+    ]
+   },
+   "per_network": {
+    "t": [
+     "object"
+    ],
+    "map": {
+     "t": [
+      "integer"
+     ]
+    }
+   },
+   "interfaces": {
+    "t": [
+     "integer"
+    ]
+   },
+   "antispoof": {
+    "t": [
+     "string"
+    ]
+   },
+   "server_time": {
+    "t": [
+     "string"
+    ]
+   }
+  }
+ }
+}

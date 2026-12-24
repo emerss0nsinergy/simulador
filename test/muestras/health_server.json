@@ -1,0 +1,253 @@
+{
+ "route": "/health",
+ "action": null,
+ "status": 200,
+ "type": "application/json",
+ "shape": {
+  "t": [
+   "object"
+  ],
+  "k": {
+   "ok": {
+    "t": [
+     "boolean"
+    ],
+    "vals": [
+     true
+    ]
+   },
+   "generated": {
+    "t": [
+     "string"
+    ]
+   },
+   "area": {
+    "t": [
+     "string"
+    ],
+    "vals": [
+     "server"
+    ]
+   },
+   "health": {
+    "t": [
+     "object"
+    ],
+    "k": {
+     "cpu": {
+      "t": [
+       "object"
+      ],
+      "k": {
+       "count": {
+        "t": [
+         "integer"
+        ]
+       },
+       "busy_pct": {
+        "t": [
+         "number"
+        ]
+       },
+       "softirq_max_pct": {
+        "t": [
+         "number"
+        ]
+       },
+       "softirq_max_cpu": {
+        "t": [
+         "integer"
+        ]
+       }
+      }
+     },
+     "load": {
+      "t": [
+       "array"
+      ],
+      "of": {
+       "t": [
+        "number"
+       ]
+      }
+     },
+     "memory": {
+      "t": [
+       "object"
+      ],
+      "k": {
+       "total_mb": {
+        "t": [
+         "integer"
+        ]
+       },
+       "available_mb": {
+        "t": [
+         "integer"
+        ]
+       },
+       "used_pct": {
+        "t": [
+         "number"
+        ]
+       },
+       "swap_total_mb": {
+        "t": [
+         "integer"
+        ]
+       },
+       "swap_used_mb": {
+        "t": [
+         "integer"
+        ]
+       }
+      }
+     },
+     "temps": {
+      "t": [
+       "array"
+      ],
+      "of": {
+       "t": [
+        "object"
+       ],
+       "k": {
+        "device": {
+         "t": [
+          "string"
+         ]
+        },
+        "label": {
+         "t": [
+          "string"
+         ]
+        },
+        "c": {
+         "t": [
+          "number",
+          "integer"
+         ]
+        },
+        "warn": {
+         "t": [
+          "number",
+          "null",
+          "integer"
+         ]
+        },
+        "crit": {
+         "t": [
+          "number",
+          "null",
+          "integer"
+         ]
+        }
+       }
+      }
+     },
+     "disks": {
+      "t": [
+       "array"
+      ],
+      "of": {
+       "t": [
+        "object"
+       ],
+       "k": {
+        "mount": {
+         "t": [
+          "string"
+         ]
+        },
+        "used_pct": {
+         "t": [
+          "number"
+         ]
+        },
+        "free_mb": {
+         "t": [
+          "integer"
+         ]
+        },
+        "size_mb": {
+         "t": [
+          "integer"
+         ]
+        }
+       }
+      }
+     },
+     "conntrack": {
+      "t": [
+       "object"
+      ],
+      "k": {
+       "count": {
+        "t": [
+         "integer"
+        ]
+       },
+       "max": {
+        "t": [
+         "integer"
+        ]
+       },
+       "pct": {
+        "t": [
+         "number"
+        ]
+       }
+      }
+     },
+     "uptime_s": {
+      "t": [
+       "integer"
+      ]
+     },
+     "units": {
+      "t": [
+       "array"
+      ],
+      "of": {
+       "t": [
+        "object"
+       ],
+       "k": {
+        "unit": {
+         "t": [
+          "string"
+         ]
+        },
+        "active": {
+         "t": [
+          "string"
+         ]
+        },
+        "sub": {
+         "t": [
+          "string"
+         ]
+        },
+        "enabled": {
+         "t": [
+          "string"
+         ]
+        },
+        "result": {
+         "t": [
+          "string"
+         ]
+        }
+       }
+      }
+     },
+     "measured": {
+      "t": [
+       "string"
+      ]
+     }
+    }
+   }
+  }
+ }
+}

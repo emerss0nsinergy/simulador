@@ -1,0 +1,88 @@
+{
+ "route": "/api",
+ "action": "alerts",
+ "status": 200,
+ "type": "application/json",
+ "shape": {
+  "t": [
+   "object"
+  ],
+  "k": {
+   "count": {
+    "t": [
+     "integer"
+    ]
+   },
+   "generated": {
+    "t": [
+     "string"
+    ]
+   },
+   "alerts": {
+    "t": [
+     "array"
+    ],
+    "of": {
+     "t": [
+      "object"
+     ],
+     "k": {
+      "severity": {
+       "t": [
+        "string"
+       ],
+       "vals": [
+        "info",
+        "warning"
+       ]
+      },
+      "type": {
+       "t": [
+        "string"
+       ],
+       "vals": [
+        "stranger",
+        "fiber"
+       ]
+      },
+      "message": {
+       "t": [
+        "string"
+       ]
+      },
+      "affected": {
+       "t": [
+        "integer"
+       ],
+       "opt": true
+      },
+      "olt": {
+       "t": [
+        "string"
+       ],
+       "opt": true
+      },
+      "fsp": {
+       "t": [
+        "string"
+       ],
+       "opt": true
+      },
+      "ont_id": {
+       "t": [
+        "integer"
+       ],
+       "opt": true
+      },
+      "down_since": {
+       "t": [
+        "integer"
+       ],
+       "opt": true
+      }
+     }
+    }
+   }
+  }
+ }
+}

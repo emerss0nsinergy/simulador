@@ -1,0 +1,87 @@
+{
+ "route": "/api",
+ "action": "iface-list",
+ "status": 200,
+ "type": "application/json",
+ "shape": {
+  "t": [
+   "object"
+  ],
+  "k": {
+   "interfaces": {
+    "t": [
+     "array"
+    ],
+    "of": {
+     "t": [
+      "object"
+     ],
+     "k": {
+      "name": {
+       "t": [
+        "string"
+       ]
+      },
+      "type": {
+       "t": [
+        "string"
+       ],
+       "vals": [
+        "loopback",
+        "physical",
+        "usb",
+        "vlan"
+       ]
+      },
+      "status": {
+       "t": [
+        "string"
+       ],
+       "vals": [
+        "UP",
+        "DOWN"
+       ]
+      },
+      "parent": {
+       "t": [
+        "string"
+       ]
+      },
+      "ips": {
+       "t": [
+        "array"
+       ],
+       "of": {
+        "t": [
+         "string"
+        ]
+       }
+      },
+      "ips6": {
+       "t": [
+        "array"
+       ],
+       "of": {
+        "t": [
+         "string"
+        ]
+       }
+      },
+      "vlan_id": {
+       "t": [
+        "null",
+        "integer"
+       ]
+      },
+      "vlan_proto": {
+       "t": [
+        "null",
+        "string"
+       ]
+      }
+     }
+    }
+   }
+  }
+ }
+}

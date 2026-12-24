@@ -1,0 +1,303 @@
+{
+ "route": "/api",
+ "action": "service-get",
+ "status": 200,
+ "type": "application/json",
+ "shape": {
+  "t": [
+   "object"
+  ],
+  "k": {
+   "ok": {
+    "t": [
+     "boolean"
+    ],
+    "vals": [
+     true
+    ]
+   },
+   "code": {
+    "t": [
+     "integer"
+    ]
+   },
+   "service": {
+    "t": [
+     "object"
+    ],
+    "k": {
+     "id": {
+      "t": [
+       "string"
+      ]
+     },
+     "ref": {
+      "t": [
+       "string"
+      ]
+     },
+     "name": {
+      "t": [
+       "string"
+      ]
+     },
+     "contract": {
+      "t": [
+       "null"
+      ]
+     },
+     "comment": {
+      "t": [
+       "string"
+      ]
+     },
+     "olt": {
+      "t": [
+       "string"
+      ]
+     },
+     "pon": {
+      "t": [
+       "string"
+      ]
+     },
+     "ont_id": {
+      "t": [
+       "integer"
+      ]
+     },
+     "sn": {
+      "t": [
+       "string"
+      ]
+     },
+     "svlan": {
+      "t": [
+       "integer"
+      ]
+     },
+     "cvlan": {
+      "t": [
+       "integer"
+      ]
+     },
+     "user_vlan": {
+      "t": [
+       "integer"
+      ]
+     },
+     "iface": {
+      "t": [
+       "string"
+      ]
+     },
+     "ipv4": {
+      "t": [
+       "object"
+      ],
+      "k": {
+       "network": {
+        "t": [
+         "string"
+        ]
+       },
+       "gateway": {
+        "t": [
+         "string"
+        ]
+       },
+       "address": {
+        "t": [
+         "null"
+        ]
+       }
+      }
+     },
+     "devices": {
+      "t": [
+       "array"
+      ],
+      "of": {
+       "t": [
+        "object"
+       ],
+       "k": {
+        "mac": {
+         "t": [
+          "string"
+         ]
+        },
+        "ip": {
+         "t": [
+          "string"
+         ]
+        },
+        "tied": {
+         "t": [
+          "string"
+         ]
+        },
+        "by": {
+         "t": [
+          "string"
+         ]
+        },
+        "olt_at": {
+         "t": [
+          "integer"
+         ]
+        }
+       }
+      }
+     },
+     "ipv6": {
+      "t": [
+       "null"
+      ]
+     },
+     "plan": {
+      "t": [
+       "string"
+      ]
+     },
+     "iptv": {
+      "t": [
+       "boolean"
+      ]
+     },
+     "expires": {
+      "t": [
+       "null"
+      ]
+     },
+     "state": {
+      "t": [
+       "string"
+      ],
+      "vals": [
+       "active"
+      ]
+     },
+     "adopted": {
+      "t": [
+       "boolean"
+      ]
+     },
+     "created": {
+      "t": [
+       "string"
+      ]
+     },
+     "updated": {
+      "t": [
+       "string"
+      ]
+     },
+     "olt_service_ports": {
+      "t": [
+       "object"
+      ],
+      "k": {
+       "internet": {
+        "t": [
+         "integer"
+        ]
+       },
+       "others": {
+        "t": [
+         "array"
+        ],
+        "of": null
+       }
+      }
+     },
+     "take": {
+      "t": [
+       "string"
+      ]
+     },
+     "live": {
+      "t": [
+       "object"
+      ],
+      "k": {
+       "iface_exists": {
+        "t": [
+         "boolean"
+        ]
+       },
+       "link": {
+        "t": [
+         "string"
+        ],
+        "vals": [
+         "up"
+        ]
+       },
+       "online": {
+        "t": [
+         "boolean"
+        ],
+        "vals": [
+         true
+        ]
+       },
+       "mac": {
+        "t": [
+         "string"
+        ]
+       },
+       "neigh_state": {
+        "t": [
+         "null"
+        ]
+       },
+       "lease": {
+        "t": [
+         "null"
+        ]
+       },
+       "devices": {
+        "t": [
+         "integer"
+        ]
+       }
+      }
+     }
+    }
+   },
+   "plan": {
+    "t": [
+     "object"
+    ],
+    "k": {
+     "name": {
+      "t": [
+       "string"
+      ]
+     },
+     "down_mbps": {
+      "t": [
+       "integer"
+      ]
+     },
+     "up_mbps": {
+      "t": [
+       "integer"
+      ]
+     },
+     "comment": {
+      "t": [
+       "string"
+      ]
+     },
+     "created": {
+      "t": [
+       "string"
+      ]
+     }
+    }
+   }
+  }
+ }
+}

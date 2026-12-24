@@ -16,16 +16,19 @@ export async function pools() {
     const prefix = prefixOf(p.gateway);
     const used = (byPon.get(`${p.olt}|${p.port}`) ?? [])
       .map((s) => ({
-        ont_id: s.ont_id, ip: s.ipv4_address, state: slotState(s), sn: s.sn, name: s.name, contract: s.contract, plan: s.plan, mac: macFor(s.sn),
+        id: s.id, ont_id: s.ont_id, ip: s.ipv4_address, state: slotState(s), sn: s.sn, name: s.name, contract: s.contract, plan: s.plan, mac: macFor(s.sn), relleno: s.caso === 'RELLENO',
       }))
       .sort((a, b) => a.ont_id - b.ont_id);
     return {
       olt: p.olt, pon: p.port, iface: `vlan${p.cvlan}`, cvlan: p.cvlan, network: p.network, gateway: p.gateway,
       range: { first: `${prefix}.2`, last: `${prefix}.${1 + p.pool_size}` },
-      pool_size: p.pool_size, ocupados: used.length, libres: p.pool_size - used.length, blocked: p.blocked, slots: used,
+      pool_size: p.pool_size, ocupados: used.length, relleno: used.filter((s) => s.relleno).length, libres: p.pool_size - used.length, blocked: p.blocked, slots: used,
     };
   });
 }
+
+/** Cantidad de interfaces del router (bond0 mas una VLAN por C-VLAN), sin leer los servicios. */
+export const interfaceCount = async () => interfaceRows(await ponRepo.listPons()).length;
 
 /** Interfaces con su uso: cuantos servicios, cuantos en linea y que OLT/PON las alimentan. */
 export async function interfaces() {

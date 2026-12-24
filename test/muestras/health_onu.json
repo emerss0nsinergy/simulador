@@ -1,0 +1,170 @@
+{
+ "route": "/health",
+ "action": null,
+ "status": 200,
+ "type": "application/json",
+ "shape": {
+  "t": [
+   "object"
+  ],
+  "k": {
+   "ok": {
+    "t": [
+     "boolean"
+    ],
+    "vals": [
+     true
+    ]
+   },
+   "generated": {
+    "t": [
+     "string"
+    ]
+   },
+   "area": {
+    "t": [
+     "string"
+    ],
+    "vals": [
+     "onu"
+    ]
+   },
+   "health": {
+    "t": [
+     "object"
+    ],
+    "k": {
+     "olts": {
+      "t": [
+       "array"
+      ],
+      "of": {
+       "t": [
+        "object"
+       ],
+       "k": {
+        "olt": {
+         "t": [
+          "string"
+         ]
+        },
+        "at": {
+         "t": [
+          "integer"
+         ]
+        },
+        "total": {
+         "t": [
+          "integer"
+         ]
+        },
+        "states": {
+         "t": [
+          "object"
+         ],
+         "k": {
+          "offline": {
+           "t": [
+            "integer"
+           ]
+          },
+          "online": {
+           "t": [
+            "integer"
+           ]
+          }
+         }
+        },
+        "offline_causes": {
+         "t": [
+          "object"
+         ],
+         "k": {
+          "los": {
+           "t": [
+            "integer"
+           ],
+           "opt": true
+          },
+          "dying_gasp": {
+           "t": [
+            "integer"
+           ],
+           "opt": true
+          },
+          "unknown": {
+           "t": [
+            "integer"
+           ],
+           "opt": true
+          }
+         }
+        },
+        "light": {
+         "t": [
+          "object"
+         ],
+         "k": {
+          "good": {
+           "t": [
+            "integer"
+           ]
+          },
+          "too_strong": {
+           "t": [
+            "integer"
+           ]
+          },
+          "too_weak": {
+           "t": [
+            "integer"
+           ]
+          },
+          "weak": {
+           "t": [
+            "integer"
+           ]
+          }
+         }
+        },
+        "weakest": {
+         "t": [
+          "array"
+         ],
+         "of": {
+          "t": [
+           "object"
+          ],
+          "k": {
+           "fsp": {
+            "t": [
+             "string"
+            ]
+           },
+           "ont_id": {
+            "t": [
+             "integer"
+            ]
+           },
+           "rx_dbm": {
+            "t": [
+             "number",
+             "integer"
+            ]
+           },
+           "description": {
+            "t": [
+             "string"
+            ]
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

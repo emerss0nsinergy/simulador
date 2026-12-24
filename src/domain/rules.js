@@ -74,31 +74,46 @@ export function parseExpires(raw) {
   return Number.isNaN(at.getTime()) ? null : { text: v, at };
 }
 
-/** [VIVO] Campos de `live`; contadores deterministas que crecen con el reloj. */
-export function liveFor(row, at) {
-  const online = row.online && row.state === 'active';
-  const secs = Math.max(0, (new Date(at) - new Date(row.created)) / 1000);
-  const rate = 20000 + (parseInt(sha(row.sn).slice(0, 6), 16) % 80000);
+const LEASE_SECONDS = 3600;
+
+/** Estado de vecino ARP/NDP de una ONT: en linea responde, sin enlace queda en cache vieja. */
+export const neighFor = (online) => (online ? 'REACHABLE' : 'STALE');
+
+/** [INF] Nombre de host que el DHCP veria de la ONT; el BNG real siempre trae uno (cadena no vacia). */
+export const hostnameFor = (sn) => `ont-${String(sn).slice(-6).toLowerCase()}`;
+
+/**
+ * [VIVO] `live`: sin contadores de bytes, `link` siempre 'up' y `mac` siempre cadena. `lease` es la concesion activa
+ * (`ends` en formato `YYYY/MM/DD HH:MM:SS`) o null sin enlace; la duracion es [INF].
+ */
+export function liveFor(row, at, leaseStamp) {
+  const online = Boolean(row.online && ['active', 'adopted'].includes(row.state));
+  const mac = macFor(row.sn);
   return {
-    link: online ? 'up' : 'down',
-    online,
-    mac: online ? macFor(row.sn) : null,
-    lease: online ? 'bound' : null,
     iface_exists: true,
-    neigh_state: online ? 'REACHABLE' : 'STALE',
-    rx_bytes: Math.floor(secs * rate),
-    tx_bytes: Math.floor(secs * rate * 0.2),
+    link: 'up',
+    online,
+    mac,
+    neigh_state: neighFor(online),
+    lease: online ? { state: 'active', mac, ends: leaseStamp(new Date(new Date(at).getTime() + LEASE_SECONDS * 1000)), hostname: hostnameFor(row.sn) } : null,
   };
 }
 
-/** Fila de `services` a la forma anidada que devuelve el BNG [VIVO]. */
-export function formatService(row, { live = false, at = new Date(), stamp } = {}) {
+const ipv6View = (v) => (v ? { link: v.link, pd: v.pd ?? v.link } : null);
+
+/**
+ * Fila de `services` a la forma anidada que devuelve el BNG [VIVO]. Un servicio adoptado se publica como `state:'active'`
+ * con `adopted:true`, `take` y `devices` y sin IP propia [VIVO]; el estado interno del simulador sigue siendo 'adopted'.
+ */
+export function formatService(row, { live = false, at = new Date(), stamp, leaseStamp } = {}) {
+  const adopted = row.state === 'adopted';
+  const ports = row.olt_service_ports ?? {};
   const service = {
     id: row.id,
-    ref: row.ref,
+    ref: adopted ? row.sn : row.ref ?? row.sn, // [VIVO] el adoptado no tiene referencia ni contrato del ERP: su ref es el SN
     name: row.name,
-    contract: row.contract,
-    comment: row.comment,
+    contract: adopted ? null : row.contract,
+    comment: adopted ? row.comment ?? 'Adopted from the OLT' : row.comment, // [VIVO] los adoptados traen siempre un comentario
     olt: row.olt,
     pon: row.pon,
     ont_id: row.ont_id,
@@ -107,31 +122,48 @@ export function formatService(row, { live = false, at = new Date(), stamp } = {}
     cvlan: row.cvlan,
     user_vlan: row.user_vlan,
     iface: row.iface,
-    ipv4: { network: row.ipv4_network, gateway: row.ipv4_gateway, address: row.ipv4_address },
-    ipv6: row.ipv6 ?? null,
+    ipv4: { network: row.ipv4_network, gateway: row.ipv4_gateway, address: adopted ? null : row.ipv4_address },
+    ipv6: ipv6View(row.ipv6),
     plan: row.plan,
     iptv: row.iptv,
     expires: row.expires,
-    state: row.state,
+    state: adopted ? 'active' : row.state,
     created: stamp(row.created),
     updated: stamp(row.updated),
-    olt_service_ports: row.olt_service_ports ?? null,
   };
-  if (live) service.live = liveFor(row, at);
+  if (adopted) {
+    Object.assign(service, {
+      olt_service_ports: { internet: ports.internet, others: [] },
+      devices: [{ mac: macFor(row.sn), ip: row.ipv4_address, tied: 'olt', by: 'adopt', olt_at: Math.floor(new Date(row.created).getTime() / 1000) }],
+      adopted: true,
+      take: 'auto',
+    });
+  } else {
+    Object.assign(service, {
+      olt_service_ports: { internet: ports.internet, iptv: row.iptv ? ports.iptv ?? null : null, tr069: null },
+      olt_profiles: { line: null, srv: null, gemport: 1, iptv_vlan: null, iptv_gemport: null },
+      tr069_olt: {
+        state: 'skipped', vlan: row.cvlan, service_port: null, at: stamp(row.created),
+        why: 'TR-069 is not configured for this OLT', model: row.ont?.model ?? 'HG8145V5',
+      },
+    });
+  }
+  if (live) service.live = liveFor(row, at, leaseStamp);
   return service;
 }
 
-export const planEnvelope = (plan) =>
-  plan ? { name: plan.name, down_mbps: plan.down_mbps, up_mbps: plan.up_mbps, comment: plan.comment } : null;
+/** [VIVO] `plan` del sobre de `service-*` y fila de `plan-list` (esta ultima agrega `clients`). */
+export const planEnvelope = (plan, stamp) =>
+  plan ? { name: plan.name, down_mbps: plan.down_mbps, up_mbps: plan.up_mbps, comment: plan.comment ?? '', created: stamp(plan.created) } : null;
 
-/**
- * [INF] Texto del campo `olt` de `service-set` cuando llega `plan`. Contrato deducido del ERP
- * (`gpon-plan-verification.ts` exige /moved to the new plan/i), no observado en el BNG. Repetir
- * el mismo plan tambien lo confirma (idempotente, [INF]).
- */
-export function oltPlanMessage(row, plan) {
-  return `ONT ${row.sn} on ${row.olt} ${row.pon} (ont_id ${row.ont_id}) moved to the new plan ${plan.name} (${plan.down_mbps}/${plan.up_mbps} Mbps)`;
-}
+/** [DOC] Campo `olt` de `service-set` cuando llega `plan` (el ERP exige /moved to the new plan/i). Repetir el plan tambien lo confirma [INF]. */
+export const OLT_PLAN_MESSAGE = 'ONT moved to the new plan on the OLT';
+
+/** [DOC] `message` y `olt` de `service-suspend` y `service-resume`. */
+export const STATE_CHANGE_TEXT = {
+  'service-suspend': { message: 'Service suspended', olt: 'ONT deactivated on the OLT' },
+  'service-resume': { message: 'Service resumed', olt: 'ONT activated on the OLT' },
+};
 
 /**
  * [INF] Texto del campo `olt` de `service-del`. La doc dice que existe y que informa del paso OLT aunque falle

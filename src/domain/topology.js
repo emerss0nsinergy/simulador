@@ -16,3 +16,11 @@ export function interfaceRows(pons) {
 export const slotState = (s) => (s.state === 'suspended' ? 'suspended' : s.state === 'active' ? (s.online ? 'online' : 'offline') : 'other');
 
 export const prefixOf = (gateway) => gateway.replace(/\.1$/, '');
+
+/** ont_id a ocupar para llenar un pool dejando `leave` ranuras libres (quedan libres las de id mas alto). */
+export function fillPlan(taken, poolSize, leave = 0) {
+  const used = new Set(taken);
+  const free = [];
+  for (let id = 0; id < poolSize; id++) if (!used.has(id)) free.push(id);
+  return free.slice(0, Math.max(0, free.length - leave));
+}

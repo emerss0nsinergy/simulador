@@ -1,4 +1,5 @@
 import { pool } from '../db.js';
+import * as clock from '../../domain/clock.js';
 
 export const listPlans = (c = pool) => c.query('SELECT * FROM plans ORDER BY name').then((r) => r.rows);
 
@@ -7,8 +8,8 @@ export const getPlan = (c, name) =>
 
 export async function ensurePlan(c, { name, down, up, comment }) {
   await c.query(
-    'INSERT INTO plans (name, down_mbps, up_mbps, comment) VALUES ($1,$2,$3,$4) ON CONFLICT (name) DO NOTHING',
-    [name, down, up, comment ?? null],
+    'INSERT INTO plans (name, down_mbps, up_mbps, comment, created) VALUES ($1,$2,$3,$4,$5) ON CONFLICT (name) DO NOTHING',
+    [name, down, up, comment ?? null, clock.now()],
   );
   return getPlan(c, name);
 }

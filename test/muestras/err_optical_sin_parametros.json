@@ -1,0 +1,36 @@
+{
+ "route": "/api",
+ "action": "olt-ont-optical",
+ "status": 403,
+ "type": "application/json",
+ "shape": {
+  "t": [
+   "object"
+  ],
+  "k": {
+   "ok": {
+    "t": [
+     "boolean"
+    ],
+    "vals": [
+     false
+    ]
+   },
+   "code": {
+    "t": [
+     "integer"
+    ]
+   },
+   "error": {
+    "t": [
+     "string"
+    ]
+   }
+  }
+ },
+ "body": {
+  "ok": false,
+  "code": 403,
+  "error": "explicit OLT credentials are taken only from the router itself; register the OLT (dtvsol olt add) and name it (olt)"
+ }
+}

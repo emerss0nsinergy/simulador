@@ -41,3 +41,15 @@ export function stamp(date = now()) {
   const p = Object.fromEntries(parts.map((x) => [x.type, x.value]));
   return `${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}:${p.second}`;
 }
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/** `24 Dec 15:30 UTC`: fecha dentro de los mensajes de `alerts` [VIVO]. */
+export function utcText(date) {
+  const d = new Date(date);
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())} UTC`;
+}
+
+/** `YYYY/MM/DD HH:MM:SS`: formato de `ends` en las concesiones DHCP del BNG [VIVO]. */
+export const leaseStamp = (date = now()) => stamp(date).replace(/^(\d{4})-(\d{2})-(\d{2})/, '$1/$2/$3');

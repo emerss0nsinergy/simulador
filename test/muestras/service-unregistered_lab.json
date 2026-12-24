@@ -1,0 +1,104 @@
+{
+ "route": "/api",
+ "action": "service-unregistered",
+ "status": 200,
+ "type": "application/json",
+ "shape": {
+  "t": [
+   "object"
+  ],
+  "k": {
+   "ok": {
+    "t": [
+     "boolean"
+    ],
+    "vals": [
+     true
+    ]
+   },
+   "code": {
+    "t": [
+     "integer"
+    ]
+   },
+   "count": {
+    "t": [
+     "integer"
+    ]
+   },
+   "onts": {
+    "t": [
+     "array"
+    ],
+    "of": {
+     "t": [
+      "object"
+     ],
+     "k": {
+      "olt": {
+       "t": [
+        "string"
+       ]
+      },
+      "pon": {
+       "t": [
+        "string"
+       ]
+      },
+      "sn": {
+       "t": [
+        "string"
+       ]
+      },
+      "vendor": {
+       "t": [
+        "string"
+       ]
+      },
+      "model": {
+       "t": [
+        "null"
+       ]
+      },
+      "software": {
+       "t": [
+        "null"
+       ]
+      },
+      "seen_at": {
+       "t": [
+        "string"
+       ]
+      },
+      "seen_t": {
+       "t": [
+        "integer"
+       ]
+      },
+      "svlan": {
+       "t": [
+        "integer"
+       ]
+      },
+      "cvlan": {
+       "t": [
+        "integer"
+       ]
+      }
+     }
+    }
+   },
+   "errors": {
+    "t": [
+     "object"
+    ],
+    "k": {}
+   },
+   "next": {
+    "t": [
+     "string"
+    ]
+   }
+  }
+ }
+}

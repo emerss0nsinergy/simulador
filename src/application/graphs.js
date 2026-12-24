@@ -42,7 +42,7 @@ export async function serviceGraph(key, { period = 'day', source = 'router' } = 
     throw new BngError(400, `Period '${period}' only exists for OLT graphs (source olt or errors)`);
   }
   const row = await services.findService(pool, key);
-  if (!row) throw new BngError(404, `No service '${key}'`);
+  if (!row) throw new BngError(404, 'No such service', {}, 'bare'); // [VIVO] cuerpo `{error}` sin ok ni code
   const age = (clock.now() - new Date(row.created)) / 1000;
   if (age < MIN_SAMPLE_AGE_S) throw noSamples(`service ${row.id}`);
   const s = seriesFor(`${row.id}|${source}`, { period, at: clock.now(), createdAt: row.created, online: online(row), points: POINTS, peak: source === 'errors' ? 0.05 : null });

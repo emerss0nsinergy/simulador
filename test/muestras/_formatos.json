@@ -1,0 +1,9 @@
+{
+ "nota": "Patrones de cadenas observadas en el BNG de laboratorio (9 = digito). Solo formatos, ningun valor.",
+ "created/updated/generated/server_time/seen_at/collector.at": "9999-99-99 99:99:99",
+ "live.lease.ends y dynamic_leases[].ends": "9999/99/99 99:99:99",
+ "service.id": "svc_ + 8 hex",
+ "service.ref (adoptados)": "igual al SN en 16 hex",
+ "router_version": "1.2.84 (laboratorio, 2026-12-24)",
+ "content-type JSON": "application/json (sin charset)"
+}

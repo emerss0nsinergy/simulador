@@ -1,0 +1,118 @@
+{
+ "route": "/api",
+ "action": "active",
+ "status": 200,
+ "type": "application/json",
+ "shape": {
+  "t": [
+   "object"
+  ],
+  "k": {
+   "summary": {
+    "t": [
+     "object"
+    ],
+    "k": {
+     "registered": {
+      "t": [
+       "integer"
+      ]
+     },
+     "services": {
+      "t": [
+       "integer"
+      ]
+     },
+     "online": {
+      "t": [
+       "integer"
+      ]
+     },
+     "recent": {
+      "t": [
+       "integer"
+      ]
+     },
+     "offline": {
+      "t": [
+       "integer"
+      ]
+     },
+     "dynamic_active_leases": {
+      "t": [
+       "integer"
+      ]
+     }
+    }
+   },
+   "clients": {
+    "t": [
+     "array"
+    ],
+    "of": null
+   },
+   "dynamic_leases": {
+    "t": [
+     "array"
+    ],
+    "of": {
+     "t": [
+      "object"
+     ],
+     "k": {
+      "ip": {
+       "t": [
+        "string"
+       ]
+      },
+      "state": {
+       "t": [
+        "string"
+       ],
+       "vals": [
+        "active"
+       ]
+      },
+      "mac": {
+       "t": [
+        "string"
+       ]
+      },
+      "ends": {
+       "t": [
+        "string"
+       ]
+      },
+      "neigh_state": {
+       "t": [
+        "string",
+        "null"
+       ],
+       "vals": [
+        "STALE",
+        "REACHABLE",
+        "DELAY",
+        "FAILED"
+       ]
+      },
+      "online": {
+       "t": [
+        "boolean"
+       ],
+       "vals": [
+        false,
+        true
+       ]
+      },
+      "hostname": {
+       "t": [
+        "string"
+       ],
+       "opt": true
+      }
+     }
+    }
+   }
+  }
+ }
+}

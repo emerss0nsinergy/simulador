@@ -1,5 +1,5 @@
 import { BngError } from '../../domain/errors.js';
-import { macFor } from '../../domain/rules.js';
+import { STATE_CHANGE_TEXT } from '../../domain/rules.js';
 import * as catalog from '../../application/catalog.js';
 import * as provisioning from '../../application/provisioning.js';
 import * as networks from '../../application/networks.js';
@@ -20,30 +20,38 @@ const planAdd = async (q) => {
   return present.ok(plan);
 };
 
-const serviceAdd = async (q) =>
-  withEnvelope((r) => ({ existing: r.existing, technician: r.technician }))(
-    await provisioning.addService({
-      ref: need(q, 'ref'),
-      sn: need(q, 'sn'),
-      name: need(q, 'name'),
-      olt: str(q.olt),
-      pon: str(q.pon),
-      plan: planSpec(q),
-      contract: str(q.contract) || null,
-      comment: str(q.comment) || null,
-      expires: str(q.expires),
-      iptv: bool(q.iptv),
-      ipv6: bool(q.ipv6),
-    }),
+const serviceAdd = async (q) => {
+  const created = await provisioning.addService({
+    ref: need(q, 'ref'),
+    sn: need(q, 'sn'),
+    name: need(q, 'name'),
+    olt: str(q.olt),
+    pon: str(q.pon),
+    plan: planSpec(q),
+    contract: str(q.contract) || null,
+    comment: str(q.comment) || null,
+    expires: str(q.expires),
+    iptv: bool(q.iptv),
+    ipv6: bool(q.ipv6),
+  });
+  // [DOC] 201 con `message` al crear; 200 con `existing:true` si el `ref` ya tenia servicio.
+  return present.envelope(
+    created,
+    created.existing ? { existing: true, technician: created.technician } : { code: 201, message: 'Service created', technician: created.technician },
   );
+};
 
 const serviceSet = async (q) => {
   const key = need(q, 'id');
   const set = {};
   for (const field of ['name', 'contract', 'comment']) if (q[field] !== undefined) set[field] = str(q[field]) || null;
-  return withEnvelope((r) => ({ changed: r.changed, ...(r.olt ? { olt: r.olt } : {}) }))(
+  const plan = planSpec(q);
+  // [DOC] 400 si no se da nada para cambiar (el texto del error es [INF]).
+  const nothing = !plan.name && !(plan.down && plan.up) && !Object.keys(set).length && q.ref === undefined && q.expires === undefined && !bool(q.retry);
+  if (nothing) throw new BngError(400, 'Nothing to change');
+  return withEnvelope((r) => ({ message: 'Service updated', changed: r.changed, ...(r.olt ? { olt: r.olt } : {}) }))(
     await provisioning.setService(key, {
-      plan: planSpec(q),
+      plan,
       set,
       ref: q.ref !== undefined ? str(q.ref) || null : undefined,
       expires: q.expires,
@@ -52,17 +60,19 @@ const serviceSet = async (q) => {
   );
 };
 
-const stateChange = (action, target) => async (q) => withEnvelope()(await provisioning.changeState(need(q, 'id'), target, action));
+const stateChange = (action, target) => async (q) =>
+  withEnvelope(() => STATE_CHANGE_TEXT[action])(await provisioning.changeState(need(q, 'id'), target, action));
 
 /** Los datos del ONT a leer o reiniciar: OLT, puerto PON y ont_id. */
-const ontTarget = (q) => ({ olt: need(q, 'olt'), port: need(q, 'port'), ontId: Number(need(q, 'ont_id')) });
+const ontTarget = (q) => {
+  // [VIVO] Sin `olt` el BNG responde 403: las credenciales explicitas solo se toman del propio router.
+  if (!str(q.olt)) throw new BngError(403, 'explicit OLT credentials are taken only from the router itself; register the OLT (dtvsol olt add) and name it (olt)');
+  return { olt: str(q.olt), port: need(q, 'port'), ontId: Number(need(q, 'ont_id')) };
+};
 
 export const actions = {
-  status: async () => present.status(),
-  'plan-list': async () => {
-    const plans = await catalog.listPlans();
-    return present.ok({ count: plans.length, plans });
-  },
+  status: async () => present.status({ interfaces: await networks.interfaceCount() }),
+  'plan-list': async () => present.planList(await catalog.plansWithUsage()),
   'plan-add': planAdd,
   'plan-del': async (q) => present.ok(await catalog.removePlan(need(q, 'name'))),
 
@@ -79,8 +89,8 @@ export const actions = {
   'ip-info': async (q) => present.ipInfo(await networks.pools(), str(q.network)),
   'iface-list': async () => present.ifaceList(await networks.interfaces()),
 
-  active: async (q) => present.active(await monitoring.activeClients(), str(q.state), macFor),
-  alerts: async () => present.alerts(await monitoring.findings()),
+  active: async (q) => present.active(await monitoring.activeClients(), str(q.state)),
+  alerts: async () => present.alerts(await monitoring.alertList()),
   doctor: async () => present.doctor(await monitoring.findings()),
   'olt-ont-optical': async (q) => {
     const target = ontTarget(q);

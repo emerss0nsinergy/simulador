@@ -1,0 +1,60 @@
+{
+ "route": "/api",
+ "action": "plan-list",
+ "status": 200,
+ "type": "application/json",
+ "shape": {
+  "t": [
+   "object"
+  ],
+  "k": {
+   "count": {
+    "t": [
+     "integer"
+    ]
+   },
+   "plans": {
+    "t": [
+     "array"
+    ],
+    "of": {
+     "t": [
+      "object"
+     ],
+     "k": {
+      "name": {
+       "t": [
+        "string"
+       ]
+      },
+      "down_mbps": {
+       "t": [
+        "integer"
+       ]
+      },
+      "up_mbps": {
+       "t": [
+        "integer"
+       ]
+      },
+      "comment": {
+       "t": [
+        "string"
+       ]
+      },
+      "created": {
+       "t": [
+        "string"
+       ]
+      },
+      "clients": {
+       "t": [
+        "integer"
+       ]
+      }
+     }
+    }
+   }
+  }
+ }
+}

@@ -8,7 +8,7 @@ import * as autofind from '../infrastructure/repositories/autofind.js';
 import * as history from '../infrastructure/repositories/history.js';
 import { BngError } from '../domain/errors.js';
 import { normalizeGponSn } from '../domain/sn.js';
-import { PON_POOL, parseExpires, parseServiceIp, portsFor, serviceId } from '../domain/rules.js';
+import { PON_POOL, parseExpires, parseServiceIp, portsFor } from '../domain/rules.js';
 import { chassisOf, ponNames, ponProblem } from '../domain/chassis.js';
 
 // Alta y baja a mano desde el panel o la API de control, sin pasar por las reglas de escritura del BNG.
@@ -71,7 +71,8 @@ async function locate(c, body, olt) {
   return { pon, ontId };
 }
 
-export async function createManualService(body) {
+/** `options.caso` marca el servicio (p. ej. RELLENO); por defecto es MANUAL. */
+export async function createManualService(body, { caso = 'MANUAL' } = {}) {
   const sn = normalizeGponSn(body.sn);
   if (!sn) throw new BngError(400, 'SN invalido: 16 hex o vendor ASCII + 8 hex (ej. HWTC1A2B3C4D)');
   const oltName = str(body.olt);
@@ -96,8 +97,7 @@ export async function createManualService(body) {
     const expiry = str(body.expires) ? parseExpires(body.expires) : { text: null, at: null };
     if (!expiry) throw new BngError(400, "'expires' invalido (use YYYY-MM-DD o never)");
 
-    let id = serviceId(sn);
-    if (await services.idTaken(c, id)) id = serviceId(sn, oltName);
+    const id = await services.freshServiceId(c, sn, oltName);
     const iptv = flag(body.iptv, false);
     const at = clock.now();
     const row = {
@@ -107,7 +107,7 @@ export async function createManualService(body) {
       iface: `vlan${pon.cvlan}`, ipv4_network: pon.network, ipv4_gateway: pon.gateway, ipv4_address: address,
       ipv6: null, plan: plan.name, iptv, expires: expiry.text, expires_at: expiry.at, state, auto_suspended: false,
       online: flag(body.online, true), olt_service_ports: portsFor(id, iptv), ont: { vendor: 'HWTC', model: 'HG8145V5' },
-      caso: 'MANUAL', created: at, updated: at,
+      caso, created: at, updated: at,
     };
     await services.insertService(c, row);
     await autofind.delAutofind(c, oltName, sn);

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { addressFor, parseServiceIp } from '../src/domain/rules.js';
 import { lightClass, opticalFor, rxFor } from '../src/domain/optical.js';
-import { interfaceRows } from '../src/domain/topology.js';
+import { fillPlan, interfaceRows } from '../src/domain/topology.js';
 import { DEFAULT_CHASSIS, buildChassis, ponNames, ponProblem } from '../src/domain/chassis.js';
 import { seriesFor } from '../src/domain/traffic.js';
 import { renderChart } from '../src/infrastructure/png.js';
@@ -15,15 +15,16 @@ test('parseServiceIp es la inversa de addressFor', () => {
 
 test('la potencia optica es determinista y la fijada a mano manda', () => {
   const row = { sn: '485754431A2B3C4D', online: true, state: 'active' };
-  assert.equal(opticalFor(row).rx_power, rxFor(row));
-  assert.equal(opticalFor({ ...row, rx_power: -29.5 }).rx_power, -29.5);
-  assert.equal(opticalFor({ ...row, online: false }).rx_power, null);
+  assert.equal(opticalFor(row).rx_dbm, rxFor(row));
+  assert.equal(opticalFor({ ...row, rx_power: -29.5 }).rx_dbm, -29.5);
+  assert.equal(opticalFor({ ...row, online: false }).rx_dbm, null);
 });
 
 test('clasificacion de la senal recibida', () => {
-  assert.equal(lightClass(-20), 'normal');
-  assert.equal(lightClass(-28), 'weak');
+  assert.equal(lightClass(-20), 'good');
+  assert.equal(lightClass(-26), 'weak');
   assert.equal(lightClass(-31), 'too_weak');
+  assert.equal(lightClass(-5), 'too_strong');
 });
 
 test('las interfaces agrupan los /24 de los PON por C-VLAN', () => {
@@ -69,4 +70,12 @@ test('ponNames lista slot por slot', () => {
   const names = ponNames({ model: 'MA5800-X2', slots: 2, ports: 8 });
   assert.equal(names.length, 16);
   assert.deepEqual([names[0], names[8], names[15]], ['0/0/0', '0/1/0', '0/1/7']);
+});
+
+test('fillPlan llena las ranuras libres y deja libres las de id mas alto', () => {
+  assert.deepEqual(fillPlan([], 4), [0, 1, 2, 3]);
+  assert.deepEqual(fillPlan([1], 4), [0, 2, 3]);
+  assert.deepEqual(fillPlan([1], 4, 2), [0]);
+  assert.deepEqual(fillPlan([0, 1, 2, 3], 4), []);
+  assert.deepEqual(fillPlan([], 4, 9), [], 'dejar mas libres que ranuras no ocupa nada');
 });

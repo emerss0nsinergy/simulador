@@ -1,0 +1,30 @@
+{
+ "route": "/health",
+ "action": null,
+ "status": 400,
+ "type": "application/json",
+ "shape": {
+  "t": [
+   "object"
+  ],
+  "k": {
+   "ok": {
+    "t": [
+     "boolean"
+    ],
+    "vals": [
+     false
+    ]
+   },
+   "error": {
+    "t": [
+     "string"
+    ]
+   }
+  }
+ },
+ "body": {
+  "ok": false,
+  "error": "area is one of olt, onu, network, server, services"
+ }
+}

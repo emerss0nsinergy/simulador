@@ -1,0 +1,7 @@
+{
+ "route": "/services/<id>/graph",
+ "action": null,
+ "status": 200,
+ "type": "image/png",
+ "shape": null
+}

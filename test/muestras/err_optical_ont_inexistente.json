@@ -1,0 +1,115 @@
+{
+ "route": "/api",
+ "action": "olt-ont-optical",
+ "status": 502,
+ "type": "application/json",
+ "shape": {
+  "t": [
+   "object"
+  ],
+  "k": {
+   "ok": {
+    "t": [
+     "boolean"
+    ],
+    "vals": [
+     false
+    ]
+   },
+   "code": {
+    "t": [
+     "integer"
+    ]
+   },
+   "op": {
+    "t": [
+     "string"
+    ],
+    "vals": [
+     "ont-optical"
+    ]
+   },
+   "olt": {
+    "t": [
+     "object"
+    ],
+    "k": {
+     "host": {
+      "t": [
+       "string"
+      ]
+     },
+     "protocol": {
+      "t": [
+       "string"
+      ]
+     },
+     "port": {
+      "t": [
+       "integer"
+      ]
+     },
+     "vendor": {
+      "t": [
+       "string"
+      ]
+     },
+     "product": {
+      "t": [
+       "null"
+      ]
+     },
+     "prompt": {
+      "t": [
+       "null"
+      ]
+     },
+     "name": {
+      "t": [
+       "string"
+      ]
+     }
+    }
+   },
+   "took_ms": {
+    "t": [
+     "integer"
+    ]
+   },
+   "result": {
+    "t": [
+     "null"
+    ]
+   },
+   "error": {
+    "t": [
+     "string"
+    ]
+   },
+   "raw": {
+    "t": [
+     "array"
+    ],
+    "of": null
+   }
+  }
+ },
+ "body": {
+  "ok": false,
+  "code": 502,
+  "op": "ont-optical",
+  "olt": {
+   "host": "olt.example",
+   "protocol": "snmp",
+   "port": 161,
+   "vendor": "huawei",
+   "product": null,
+   "prompt": null,
+   "name": "olt-lab"
+  },
+  "took_ms": 774,
+  "result": null,
+  "error": "not found: no PON port 0/1/0 on this OLT",
+  "raw": []
+ }
+}

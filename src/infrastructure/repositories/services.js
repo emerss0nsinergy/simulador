@@ -1,6 +1,7 @@
 import { pool, bulkInsert } from '../db.js';
 import * as clock from '../../domain/clock.js';
 import { canonicalGponSn } from '../../domain/sn.js';
+import { serviceId } from '../../domain/rules.js';
 
 // Servicios GPON: consultas, escritura y barridos del reloj. Ninguna regla de negocio vive aqui.
 
@@ -33,10 +34,32 @@ export const findByRef = (c, ref) => c.query('SELECT * FROM services WHERE ref =
 export const findBySn = (c, olt, sn) => c.query(`SELECT * FROM services WHERE olt = $1 AND sn = $2 AND ${ALIVE}`, [olt, sn]).then((r) => r.rows[0]);
 export const ontIdTaken = (c, olt, pon, ontId) =>
   c.query(`SELECT 1 FROM services WHERE olt = $1 AND pon = $2 AND ont_id = $3 AND ${ALIVE}`, [olt, pon, ontId]).then((r) => r.rowCount > 0);
+/** ont_id ocupados de un PON. */
+export const ontIdsOf = (c, olt, pon) =>
+  c.query(`SELECT ont_id FROM services WHERE olt = $1 AND pon = $2 AND ${ALIVE}`, [olt, pon]).then((r) => r.rows.map((x) => x.ont_id));
+/** Servicios de un caso (p. ej. el relleno de un pool), opcionalmente de una OLT o un PON. */
+export function fillRows(c, { caso, olt, pon }) {
+  const params = [caso];
+  const where = ['caso = $1'];
+  if (olt) { params.push(olt); where.push(`olt = $${params.length}`); }
+  if (pon) { params.push(pon); where.push(`pon = $${params.length}`); }
+  return c.query(`SELECT id, state, olt, pon FROM services WHERE ${where.join(' AND ')} FOR UPDATE`, params).then((r) => r.rows);
+}
 export const ipTaken = (c, address) => c.query(`SELECT 1 FROM services WHERE ipv4_address = $1 AND ${ALIVE}`, [address]).then((r) => r.rowCount > 0);
-export const idTaken = (c, id) => c.query('SELECT 1 FROM services WHERE id = $1', [id]).then((r) => r.rowCount > 0);
+/** Un id esta usado si lo lleva un servicio o lo llevo uno dado de baja ([DOC] "el id nunca se reutiliza"). */
+const idUsed = (c, id) =>
+  c.query('SELECT 1 FROM services WHERE id = $1 UNION ALL SELECT 1 FROM service_id_tombstones WHERE id = $1', [id]).then((r) => r.rowCount > 0);
 
-function serviceFilter({ olt, state, q, sn, contract } = {}) {
+/** Primer id libre para un SN: el estable por SN, luego el salado con la OLT y luego uno por generacion. */
+export async function freshServiceId(c, sn, olt) {
+  for (const id of [serviceId(sn), serviceId(sn, olt)]) if (!(await idUsed(c, id))) return id;
+  for (let n = 1; ; n++) {
+    const id = serviceId(sn, `${olt}|${n}`);
+    if (!(await idUsed(c, id))) return id;
+  }
+}
+
+function serviceFilter({ olt, state, states, q, sn, contract } = {}) {
   const where = [];
   const params = [];
   const add = (sql, value) => {
@@ -44,6 +67,7 @@ function serviceFilter({ olt, state, q, sn, contract } = {}) {
     where.push(sql.replace('?', `$${params.length}`));
   };
   if (olt) add('olt = ?', olt);
+  if (states) add('state = ANY(?)', states);
   if (state) add('state = ?', state);
   if (sn) add('sn = ?', sn);
   if (contract) add('contract = ?', contract);
@@ -70,7 +94,7 @@ export async function countServices(filter = {}) {
 export const snapshot = (c = pool) =>
   c
     .query(
-      `SELECT id, olt, pon, ont_id, ipv4_address, ipv4_network, iface, state, online, sn, name, contract, plan, rx_power, outage
+      `SELECT id, olt, pon, ont_id, ipv4_address, ipv4_network, iface, state, online, sn, name, contract, plan, rx_power, outage, caso, created, updated
          FROM services WHERE ${ALIVE}`,
     )
     .then((r) => r.rows);
@@ -81,7 +105,10 @@ export const stateCounts = () =>
 // ── Escritura ─────────────────────────────────────────────────────────────
 
 export const insertService = (c, row) => bulkInsert(c, 'services', SERVICE_COLUMNS, [row], JSON_COLUMNS);
-export const deleteService = (c, id) => c.query('DELETE FROM services WHERE id = $1', [id]);
+export async function deleteService(c, id) {
+  await c.query('INSERT INTO service_id_tombstones (id) VALUES ($1) ON CONFLICT (id) DO NOTHING', [id]);
+  await c.query('DELETE FROM services WHERE id = $1', [id]);
+}
 
 const PATCHABLE = new Set([
   'ref', 'name', 'contract', 'comment', 'plan', 'expires', 'expires_at', 'state', 'auto_suspended', 'online', 'ipv6',
@@ -171,7 +198,7 @@ export const ontOutages = () =>
 
 /** Vacia el escenario (servicios, autofind, historial, casos). Con `todo` tambien PON, planes, OLT y reglas de fallo. */
 export async function resetScenario(c, { todo = false, bitacora = false } = {}) {
-  await c.query('TRUNCATE services, autofind, seed_cases, seed_runs');
+  await c.query('TRUNCATE services, autofind, seed_cases, seed_runs, service_id_tombstones');
   await c.query('TRUNCATE service_events RESTART IDENTITY');
   if (bitacora) await c.query('TRUNCATE request_log RESTART IDENTITY');
   if (todo) await c.query('TRUNCATE pons, plans, olts, fault_rules RESTART IDENTITY');

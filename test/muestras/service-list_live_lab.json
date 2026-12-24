@@ -1,0 +1,368 @@
+{
+ "route": "/api",
+ "action": "service-list",
+ "status": 200,
+ "type": "application/json",
+ "shape": {
+  "t": [
+   "object"
+  ],
+  "k": {
+   "ok": {
+    "t": [
+     "boolean"
+    ],
+    "vals": [
+     true
+    ]
+   },
+   "code": {
+    "t": [
+     "integer"
+    ]
+   },
+   "count": {
+    "t": [
+     "integer"
+    ]
+   },
+   "states": {
+    "t": [
+     "object"
+    ],
+    "k": {
+     "active": {
+      "t": [
+       "integer"
+      ]
+     },
+     "adopted": {
+      "t": [
+       "integer"
+      ]
+     }
+    }
+   },
+   "pending_plan": {
+    "t": [
+     "integer"
+    ]
+   },
+   "services": {
+    "t": [
+     "array"
+    ],
+    "of": {
+     "t": [
+      "object"
+     ],
+     "k": {
+      "id": {
+       "t": [
+        "string"
+       ]
+      },
+      "ref": {
+       "t": [
+        "string"
+       ]
+      },
+      "name": {
+       "t": [
+        "string"
+       ]
+      },
+      "contract": {
+       "t": [
+        "string"
+       ]
+      },
+      "comment": {
+       "t": [
+        "null"
+       ]
+      },
+      "olt": {
+       "t": [
+        "string"
+       ]
+      },
+      "pon": {
+       "t": [
+        "string"
+       ]
+      },
+      "ont_id": {
+       "t": [
+        "integer"
+       ]
+      },
+      "sn": {
+       "t": [
+        "string"
+       ]
+      },
+      "svlan": {
+       "t": [
+        "integer"
+       ]
+      },
+      "cvlan": {
+       "t": [
+        "integer"
+       ]
+      },
+      "user_vlan": {
+       "t": [
+        "integer"
+       ]
+      },
+      "iface": {
+       "t": [
+        "string"
+       ]
+      },
+      "ipv4": {
+       "t": [
+        "object"
+       ],
+       "k": {
+        "network": {
+         "t": [
+          "string"
+         ]
+        },
+        "gateway": {
+         "t": [
+          "string"
+         ]
+        },
+        "address": {
+         "t": [
+          "string"
+         ]
+        }
+       }
+      },
+      "ipv6": {
+       "t": [
+        "object"
+       ],
+       "k": {
+        "link": {
+         "t": [
+          "string"
+         ]
+        },
+        "pd": {
+         "t": [
+          "string"
+         ]
+        }
+       }
+      },
+      "plan": {
+       "t": [
+        "string"
+       ]
+      },
+      "iptv": {
+       "t": [
+        "boolean"
+       ]
+      },
+      "expires": {
+       "t": [
+        "null"
+       ]
+      },
+      "state": {
+       "t": [
+        "string"
+       ],
+       "vals": [
+        "active"
+       ]
+      },
+      "created": {
+       "t": [
+        "string"
+       ]
+      },
+      "updated": {
+       "t": [
+        "string"
+       ]
+      },
+      "olt_service_ports": {
+       "t": [
+        "object"
+       ],
+       "k": {
+        "internet": {
+         "t": [
+          "integer"
+         ]
+        },
+        "iptv": {
+         "t": [
+          "null"
+         ]
+        },
+        "tr069": {
+         "t": [
+          "null"
+         ]
+        }
+       }
+      },
+      "olt_profiles": {
+       "t": [
+        "object"
+       ],
+       "k": {
+        "line": {
+         "t": [
+          "null"
+         ]
+        },
+        "srv": {
+         "t": [
+          "null"
+         ]
+        },
+        "gemport": {
+         "t": [
+          "integer"
+         ]
+        },
+        "iptv_vlan": {
+         "t": [
+          "null"
+         ]
+        },
+        "iptv_gemport": {
+         "t": [
+          "null"
+         ]
+        }
+       }
+      },
+      "tr069_olt": {
+       "t": [
+        "object"
+       ],
+       "k": {
+        "state": {
+         "t": [
+          "string"
+         ],
+         "vals": [
+          "skipped"
+         ]
+        },
+        "vlan": {
+         "t": [
+          "integer"
+         ]
+        },
+        "service_port": {
+         "t": [
+          "null"
+         ]
+        },
+        "at": {
+         "t": [
+          "string"
+         ]
+        },
+        "why": {
+         "t": [
+          "string"
+         ]
+        },
+        "model": {
+         "t": [
+          "string"
+         ]
+        }
+       },
+       "opt": true
+      },
+      "live": {
+       "t": [
+        "object"
+       ],
+       "k": {
+        "iface_exists": {
+         "t": [
+          "boolean"
+         ]
+        },
+        "link": {
+         "t": [
+          "string"
+         ],
+         "vals": [
+          "up"
+         ]
+        },
+        "online": {
+         "t": [
+          "boolean"
+         ],
+         "vals": [
+          true
+         ]
+        },
+        "mac": {
+         "t": [
+          "string"
+         ]
+        },
+        "neigh_state": {
+         "t": [
+          "string"
+         ],
+         "vals": [
+          "REACHABLE"
+         ]
+        },
+        "lease": {
+         "t": [
+          "object"
+         ],
+         "k": {
+          "state": {
+           "t": [
+            "string"
+           ],
+           "vals": [
+            "active"
+           ]
+          },
+          "mac": {
+           "t": [
+            "string"
+           ]
+          },
+          "ends": {
+           "t": [
+            "string"
+           ]
+          },
+          "hostname": {
+           "t": [
+            "string"
+           ]
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

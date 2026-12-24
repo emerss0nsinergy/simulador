@@ -1,0 +1,77 @@
+{
+ "route": "/api",
+ "action": "networks",
+ "status": 200,
+ "type": "application/json",
+ "shape": {
+  "t": [
+   "object"
+  ],
+  "k": {
+   "count": {
+    "t": [
+     "integer"
+    ]
+   },
+   "networks": {
+    "t": [
+     "array"
+    ],
+    "of": {
+     "t": [
+      "object"
+     ],
+     "k": {
+      "iface": {
+       "t": [
+        "string"
+       ]
+      },
+      "gateway": {
+       "t": [
+        "string"
+       ]
+      },
+      "subnet": {
+       "t": [
+        "string"
+       ]
+      },
+      "mask": {
+       "t": [
+        "string"
+       ]
+      },
+      "cidr": {
+       "t": [
+        "integer"
+       ]
+      },
+      "network": {
+       "t": [
+        "string"
+       ]
+      },
+      "bcast": {
+       "t": [
+        "string"
+       ]
+      },
+      "ipv6": {
+       "t": [
+        "null",
+        "string"
+       ]
+      },
+      "gateway6": {
+       "t": [
+        "null",
+        "string"
+       ]
+      }
+     }
+    }
+   }
+  }
+ }
+}

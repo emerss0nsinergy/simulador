@@ -7,6 +7,8 @@ export const listPons = (c = pool) => c.query('SELECT * FROM pons ORDER BY net_i
 export const portNames = (c, olt) => c.query('SELECT port FROM pons WHERE olt = $1 ORDER BY port', [olt]).then((r) => r.rows.map((x) => x.port));
 export const ponExists = (c, olt, port) => c.query('SELECT 1 FROM pons WHERE olt = $1 AND port = $2', [olt, port]).then((r) => r.rowCount > 0);
 export const lockPonByIndex = (c, index) => c.query('SELECT * FROM pons WHERE net_index = $1 FOR UPDATE', [index]).then((r) => r.rows[0]);
+export const setBlocked = (olt, port, blocked) =>
+  pool.query('UPDATE pons SET blocked = $3 WHERE olt = $1 AND port = $2 RETURNING *', [olt, port, blocked]).then((r) => r.rows[0]);
 export const nextNetIndex = (c) => c.query('SELECT COALESCE(MAX(net_index), -1) + 1 AS n FROM pons').then((r) => r.rows[0].n);
 
 /** Devuelve el PON bloqueado para la transaccion; lo crea (con su /24) si no existe. */
@@ -37,3 +39,9 @@ export async function freeOntId(c, pon) {
 }
 
 export const ipFor = (pon, ontId) => addressFor(pon.net_index, ontId);
+
+/** [INF] Prefijos IPv6 del servicio (documentacion 2001:db8::/32): el /64 de enlace y el /60 delegado. */
+export const ipv6For = (pon, ontId) => {
+  const net = pon.net_index.toString(16);
+  return { link: `2001:db8:${net}:${ontId.toString(16)}::/64`, pd: `2001:db8:${net}:${(ontId * 16).toString(16)}::/60` };
+};

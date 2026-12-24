@@ -1,0 +1,168 @@
+{
+ "route": "/health",
+ "action": null,
+ "status": 200,
+ "type": "application/json",
+ "shape": {
+  "t": [
+   "object"
+  ],
+  "k": {
+   "ok": {
+    "t": [
+     "boolean"
+    ],
+    "vals": [
+     true
+    ]
+   },
+   "generated": {
+    "t": [
+     "string"
+    ]
+   },
+   "area": {
+    "t": [
+     "string"
+    ],
+    "vals": [
+     "services"
+    ]
+   },
+   "health": {
+    "t": [
+     "object"
+    ],
+    "k": {
+     "dhcp": {
+      "t": [
+       "object"
+      ],
+      "k": {
+       "served": {
+        "t": [
+         "array"
+        ],
+        "of": {
+         "t": [
+          "string"
+         ]
+        }
+       }
+      }
+     },
+     "clients": {
+      "t": [
+       "integer"
+      ]
+     },
+     "services": {
+      "t": [
+       "object"
+      ],
+      "k": {
+       "active": {
+        "t": [
+         "integer"
+        ]
+       },
+       "adopted": {
+        "t": [
+         "integer"
+        ]
+       }
+      }
+     },
+     "cgnat": {
+      "t": [
+       "object"
+      ],
+      "k": {
+       "enabled": {
+        "t": [
+         "boolean"
+        ]
+       },
+       "iface": {
+        "t": [
+         "string"
+        ]
+       },
+       "assigned": {
+        "t": [
+         "integer"
+        ]
+       },
+       "capacity": {
+        "t": [
+         "integer"
+        ]
+       },
+       "free": {
+        "t": [
+         "integer"
+        ]
+       }
+      }
+     },
+     "antispoof": {
+      "t": [
+       "object"
+      ],
+      "k": {
+       "enabled": {
+        "t": [
+         "boolean"
+        ]
+       },
+       "mode": {
+        "t": [
+         "string"
+        ]
+       },
+       "dropped": {
+        "t": [
+         "object"
+        ],
+        "k": {
+         "ip4": {
+          "t": [
+           "integer"
+          ]
+         },
+         "ip6": {
+          "t": [
+           "integer"
+          ]
+         },
+         "arp": {
+          "t": [
+           "integer"
+          ]
+         }
+        }
+       },
+       "last_hour": {
+        "t": [
+         "object"
+        ],
+        "k": {
+         "attempts": {
+          "t": [
+           "integer"
+          ]
+         },
+         "devices": {
+          "t": [
+           "integer"
+          ]
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

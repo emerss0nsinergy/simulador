@@ -1,0 +1,59 @@
+{
+ "route": "/api",
+ "action": "service-list",
+ "status": 200,
+ "type": "application/json",
+ "shape": {
+  "t": [
+   "object"
+  ],
+  "k": {
+   "ok": {
+    "t": [
+     "boolean"
+    ],
+    "vals": [
+     true
+    ]
+   },
+   "code": {
+    "t": [
+     "integer"
+    ]
+   },
+   "count": {
+    "t": [
+     "integer"
+    ]
+   },
+   "states": {
+    "t": [
+     "object"
+    ],
+    "k": {
+     "active": {
+      "t": [
+       "integer"
+      ]
+     },
+     "adopted": {
+      "t": [
+       "integer"
+      ]
+     }
+    }
+   },
+   "pending_plan": {
+    "t": [
+     "integer"
+    ]
+   },
+   "services": {
+    "t": [
+     "array"
+    ],
+    "of": null
+   }
+  }
+ }
+}

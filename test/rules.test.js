@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { addressFor, autofindPonMismatch, cvlanFor, networkFor, oltDeleteMessage, oltPlanMessage, parseExpires, parsePon, serviceId } from '../src/domain/rules.js';
+import { addressFor, autofindPonMismatch, cvlanFor, networkFor, oltDeleteMessage, OLT_PLAN_MESSAGE, STATE_CHANGE_TEXT, liveFor, neighFor, parseExpires, parsePon, serviceId } from '../src/domain/rules.js';
 import { canonicalGponSn, normalizeGponSn } from '../src/domain/sn.js';
 
 test('C-VLAN por puerto PON: 100 + tarjeta x 16 + puerto', () => {
@@ -37,14 +37,31 @@ test('expires: vacio o never lo quita; fecha invalida es null', () => {
   assert.equal(p.at.toISOString(), '2026-12-31T13:00:00.000Z');
 });
 
-test('service-set con plan: el campo olt confirma el cambio como lo exige el ERP', () => {
-  const msg = oltPlanMessage(
-    { sn: '485754431A2B3C4D', olt: 'OLT1', pon: '0/1/3', ont_id: 7 },
-    { name: 'plan_300_150', down_mbps: 300, up_mbps: 150 },
-  );
-  assert.match(msg, /moved to the new plan/i);
-  assert.doesNotMatch(msg, /not changed/i);
-  assert.match(msg, /plan_300_150 \(300\/150 Mbps\)/);
+test('service-set con plan: el campo olt usa el texto de la doc y lo acepta el ERP', () => {
+  assert.equal(OLT_PLAN_MESSAGE, 'ONT moved to the new plan on the OLT');
+  assert.match(OLT_PLAN_MESSAGE, /moved to the new plan/i);
+});
+
+test('suspender y reanudar: message y olt con los literales de la doc', () => {
+  assert.deepEqual(STATE_CHANGE_TEXT['service-suspend'], { message: 'Service suspended', olt: 'ONT deactivated on the OLT' });
+  assert.deepEqual(STATE_CHANGE_TEXT['service-resume'], { message: 'Service resumed', olt: 'ONT activated on the OLT' });
+});
+
+test('live: sin contadores, link siempre up y lease {state, mac, ends, hostname} solo con la ONT en linea', () => {
+  const at = new Date('2026-12-24T15:00:00Z');
+  const stamp = (d) => d.toISOString();
+  const row = { sn: '485754431A2B3C4D', online: true, state: 'active', created: at };
+  const live = liveFor(row, at, stamp);
+  assert.deepEqual(Object.keys(live), ['iface_exists', 'link', 'online', 'mac', 'neigh_state', 'lease']);
+  assert.deepEqual(Object.keys(live.lease), ['state', 'mac', 'ends', 'hostname']);
+  assert.equal(live.lease.state, 'active');
+  assert.equal(live.lease.ends, '2026-12-24T16:00:00.000Z');
+  assert.equal(live.neigh_state, neighFor(true));
+  const down = liveFor({ ...row, online: false }, at, stamp);
+  assert.equal(down.lease, null);
+  assert.equal(down.neigh_state, 'STALE');
+  assert.equal(down.link, 'up');
+  assert.equal(typeof down.mac, 'string');
 });
 
 test('autofind estricto: el PON pedido debe ser el PON donde se detecto la ONT', () => {

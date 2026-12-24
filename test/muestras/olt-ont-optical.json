@@ -1,0 +1,155 @@
+{
+ "route": "/api",
+ "action": "olt-ont-optical",
+ "status": 200,
+ "type": "application/json",
+ "shape": {
+  "t": [
+   "object"
+  ],
+  "k": {
+   "ok": {
+    "t": [
+     "boolean"
+    ],
+    "vals": [
+     true
+    ]
+   },
+   "code": {
+    "t": [
+     "integer"
+    ]
+   },
+   "op": {
+    "t": [
+     "string"
+    ],
+    "vals": [
+     "ont-optical"
+    ]
+   },
+   "olt": {
+    "t": [
+     "object"
+    ],
+    "k": {
+     "host": {
+      "t": [
+       "string"
+      ]
+     },
+     "protocol": {
+      "t": [
+       "string"
+      ]
+     },
+     "port": {
+      "t": [
+       "integer"
+      ]
+     },
+     "vendor": {
+      "t": [
+       "string"
+      ]
+     },
+     "product": {
+      "t": [
+       "null"
+      ]
+     },
+     "prompt": {
+      "t": [
+       "null"
+      ]
+     },
+     "name": {
+      "t": [
+       "string"
+      ]
+     }
+    }
+   },
+   "took_ms": {
+    "t": [
+     "integer"
+    ]
+   },
+   "result": {
+    "t": [
+     "object"
+    ],
+    "k": {
+     "port": {
+      "t": [
+       "string"
+      ]
+     },
+     "count": {
+      "t": [
+       "integer"
+      ]
+     },
+     "onts": {
+      "t": [
+       "array"
+      ],
+      "of": {
+       "t": [
+        "object"
+       ],
+       "k": {
+        "fsp": {
+         "t": [
+          "string"
+         ]
+        },
+        "ont_id": {
+         "t": [
+          "integer"
+         ]
+        },
+        "rx_dbm": {
+         "t": [
+          "number"
+         ]
+        },
+        "tx_dbm": {
+         "t": [
+          "number"
+         ]
+        },
+        "olt_rx_dbm": {
+         "t": [
+          "number"
+         ]
+        },
+        "temperature": {
+         "t": [
+          "integer"
+         ]
+        },
+        "voltage": {
+         "t": [
+          "number"
+         ]
+        },
+        "bias_ma": {
+         "t": [
+          "integer"
+         ]
+        }
+       }
+      }
+     }
+    }
+   },
+   "error": {
+    "t": [
+     "null"
+    ]
+   }
+  }
+ }
+}

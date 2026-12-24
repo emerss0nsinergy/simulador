@@ -1,0 +1,266 @@
+{
+ "route": "/health",
+ "action": null,
+ "status": 200,
+ "type": "application/json",
+ "shape": {
+  "t": [
+   "object"
+  ],
+  "k": {
+   "ok": {
+    "t": [
+     "boolean"
+    ],
+    "vals": [
+     true
+    ]
+   },
+   "generated": {
+    "t": [
+     "string"
+    ]
+   },
+   "area": {
+    "t": [
+     "string"
+    ],
+    "vals": [
+     "network"
+    ]
+   },
+   "health": {
+    "t": [
+     "object"
+    ],
+    "k": {
+     "measured": {
+      "t": [
+       "string"
+      ]
+     },
+     "ports": {
+      "t": [
+       "array"
+      ],
+      "of": {
+       "t": [
+        "object"
+       ],
+       "k": {
+        "name": {
+         "t": [
+          "string"
+         ]
+        },
+        "kind": {
+         "t": [
+          "string"
+         ],
+         "vals": [
+          "bond",
+          "port"
+         ]
+        },
+        "state": {
+         "t": [
+          "string"
+         ],
+         "vals": [
+          "up",
+          "down"
+         ]
+        },
+        "carrier": {
+         "t": [
+          "boolean"
+         ]
+        },
+        "speed_mbps": {
+         "t": [
+          "integer",
+          "null"
+         ]
+        },
+        "master": {
+         "t": [
+          "null",
+          "string"
+         ]
+        },
+        "rx_bps": {
+         "t": [
+          "integer"
+         ]
+        },
+        "tx_bps": {
+         "t": [
+          "integer"
+         ]
+        },
+        "rx_pps": {
+         "t": [
+          "integer"
+         ]
+        },
+        "tx_pps": {
+         "t": [
+          "integer"
+         ]
+        },
+        "errors_min": {
+         "t": [
+          "integer"
+         ]
+        },
+        "too_long_min": {
+         "t": [
+          "integer"
+         ]
+        },
+        "overrun_min": {
+         "t": [
+          "integer"
+         ]
+        },
+        "dropped_min": {
+         "t": [
+          "integer"
+         ]
+        }
+       }
+      }
+     },
+     "bonds": {
+      "t": [
+       "array"
+      ],
+      "of": {
+       "t": [
+        "object"
+       ],
+       "k": {
+        "name": {
+         "t": [
+          "string"
+         ]
+        },
+        "mode": {
+         "t": [
+          "string"
+         ]
+        },
+        "mii": {
+         "t": [
+          "string"
+         ]
+        },
+        "active_aggregator": {
+         "t": [
+          "integer"
+         ]
+        },
+        "members": {
+         "t": [
+          "array"
+         ],
+         "of": {
+          "t": [
+           "object"
+          ],
+          "k": {
+           "name": {
+            "t": [
+             "string"
+            ]
+           },
+           "mii": {
+            "t": [
+             "string"
+            ]
+           },
+           "speed": {
+            "t": [
+             "string"
+            ]
+           },
+           "aggregator": {
+            "t": [
+             "integer"
+            ]
+           },
+           "in_aggregator": {
+            "t": [
+             "boolean"
+            ]
+           },
+           "link_failures": {
+            "t": [
+             "integer"
+            ]
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "uplinks": {
+      "t": [
+       "array"
+      ],
+      "of": {
+       "t": [
+        "object"
+       ],
+       "k": {
+        "name": {
+         "t": [
+          "string"
+         ]
+        },
+        "up": {
+         "t": [
+          "boolean"
+         ]
+        },
+        "carrier": {
+         "t": [
+          "boolean"
+         ]
+        }
+       }
+      }
+     },
+     "default_routes": {
+      "t": [
+       "array"
+      ],
+      "of": {
+       "t": [
+        "object"
+       ],
+       "k": {
+        "via": {
+         "t": [
+          "string"
+         ]
+        },
+        "dev": {
+         "t": [
+          "string"
+         ]
+        },
+        "protocol": {
+         "t": [
+          "string"
+         ]
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

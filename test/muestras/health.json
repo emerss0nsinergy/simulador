@@ -1,0 +1,883 @@
+{
+ "route": "/health",
+ "action": null,
+ "status": 200,
+ "type": "application/json",
+ "shape": {
+  "t": [
+   "object"
+  ],
+  "k": {
+   "ok": {
+    "t": [
+     "boolean"
+    ],
+    "vals": [
+     true
+    ]
+   },
+   "generated": {
+    "t": [
+     "string"
+    ]
+   },
+   "areas": {
+    "t": [
+     "object"
+    ],
+    "k": {
+     "olt": {
+      "t": [
+       "object"
+      ],
+      "k": {
+       "olts": {
+        "t": [
+         "array"
+        ],
+        "of": {
+         "t": [
+          "object"
+         ],
+         "k": {
+          "name": {
+           "t": [
+            "string"
+           ]
+          },
+          "operator": {
+           "t": [
+            "boolean"
+           ]
+          },
+          "readonly": {
+           "t": [
+            "boolean"
+           ]
+          },
+          "new_ours": {
+           "t": [
+            "boolean"
+           ]
+          },
+          "collector": {
+           "t": [
+            "object"
+           ],
+           "k": {
+            "ok": {
+             "t": [
+              "boolean"
+             ],
+             "vals": [
+              true
+             ]
+            },
+            "at": {
+             "t": [
+              "string"
+             ]
+            },
+            "age_s": {
+             "t": [
+              "integer"
+             ]
+            },
+            "took_ms": {
+             "t": [
+              "integer"
+             ]
+            },
+            "error": {
+             "t": [
+              "null"
+             ]
+            },
+            "watched": {
+             "t": [
+              "integer"
+             ]
+            }
+           }
+          },
+          "ports": {
+           "t": [
+            "integer"
+           ]
+          },
+          "ports_in_use": {
+           "t": [
+            "integer"
+           ]
+          },
+          "ports_dark": {
+           "t": [
+            "array"
+           ],
+           "of": {
+            "t": [
+             "string"
+            ]
+           }
+          },
+          "boards": {
+           "t": [
+            "integer"
+           ]
+          },
+          "onts": {
+           "t": [
+            "integer"
+           ]
+          },
+          "online": {
+           "t": [
+            "integer"
+           ]
+          },
+          "waiting": {
+           "t": [
+            "integer"
+           ]
+          },
+          "autofind_unavailable": {
+           "t": [
+            "null"
+           ]
+          },
+          "errors": {
+           "t": [
+            "array"
+           ]
+          }
+         }
+        }
+       }
+      }
+     },
+     "onu": {
+      "t": [
+       "object"
+      ],
+      "k": {
+       "olts": {
+        "t": [
+         "array"
+        ],
+        "of": {
+         "t": [
+          "object"
+         ],
+         "k": {
+          "olt": {
+           "t": [
+            "string"
+           ]
+          },
+          "at": {
+           "t": [
+            "integer"
+           ]
+          },
+          "total": {
+           "t": [
+            "integer"
+           ]
+          },
+          "states": {
+           "t": [
+            "object"
+           ],
+           "k": {
+            "offline": {
+             "t": [
+              "integer"
+             ]
+            },
+            "online": {
+             "t": [
+              "integer"
+             ]
+            }
+           }
+          },
+          "offline_causes": {
+           "t": [
+            "object"
+           ],
+           "k": {
+            "los": {
+             "t": [
+              "integer"
+             ],
+             "opt": true
+            },
+            "dying_gasp": {
+             "t": [
+              "integer"
+             ],
+             "opt": true
+            },
+            "unknown": {
+             "t": [
+              "integer"
+             ],
+             "opt": true
+            }
+           }
+          },
+          "light": {
+           "t": [
+            "object"
+           ],
+           "k": {
+            "good": {
+             "t": [
+              "integer"
+             ]
+            },
+            "too_strong": {
+             "t": [
+              "integer"
+             ]
+            },
+            "too_weak": {
+             "t": [
+              "integer"
+             ]
+            },
+            "weak": {
+             "t": [
+              "integer"
+             ]
+            }
+           }
+          },
+          "weakest": {
+           "t": [
+            "array"
+           ],
+           "of": {
+            "t": [
+             "object"
+            ],
+            "k": {
+             "fsp": {
+              "t": [
+               "string"
+              ]
+             },
+             "ont_id": {
+              "t": [
+               "integer"
+              ]
+             },
+             "rx_dbm": {
+              "t": [
+               "number",
+               "integer"
+              ]
+             },
+             "description": {
+              "t": [
+               "string"
+              ]
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "network": {
+      "t": [
+       "object"
+      ],
+      "k": {
+       "measured": {
+        "t": [
+         "string"
+        ]
+       },
+       "ports": {
+        "t": [
+         "array"
+        ],
+        "of": {
+         "t": [
+          "object"
+         ],
+         "k": {
+          "name": {
+           "t": [
+            "string"
+           ]
+          },
+          "kind": {
+           "t": [
+            "string"
+           ],
+           "vals": [
+            "bond",
+            "port"
+           ]
+          },
+          "state": {
+           "t": [
+            "string"
+           ],
+           "vals": [
+            "up",
+            "down"
+           ]
+          },
+          "carrier": {
+           "t": [
+            "boolean"
+           ]
+          },
+          "speed_mbps": {
+           "t": [
+            "integer",
+            "null"
+           ]
+          },
+          "master": {
+           "t": [
+            "null",
+            "string"
+           ]
+          },
+          "rx_bps": {
+           "t": [
+            "integer"
+           ]
+          },
+          "tx_bps": {
+           "t": [
+            "integer"
+           ]
+          },
+          "rx_pps": {
+           "t": [
+            "integer"
+           ]
+          },
+          "tx_pps": {
+           "t": [
+            "integer"
+           ]
+          },
+          "errors_min": {
+           "t": [
+            "integer"
+           ]
+          },
+          "too_long_min": {
+           "t": [
+            "integer"
+           ]
+          },
+          "overrun_min": {
+           "t": [
+            "integer"
+           ]
+          },
+          "dropped_min": {
+           "t": [
+            "integer"
+           ]
+          }
+         }
+        }
+       },
+       "bonds": {
+        "t": [
+         "array"
+        ],
+        "of": {
+         "t": [
+          "object"
+         ],
+         "k": {
+          "name": {
+           "t": [
+            "string"
+           ]
+          },
+          "mode": {
+           "t": [
+            "string"
+           ]
+          },
+          "mii": {
+           "t": [
+            "string"
+           ]
+          },
+          "active_aggregator": {
+           "t": [
+            "integer"
+           ]
+          },
+          "members": {
+           "t": [
+            "array"
+           ],
+           "of": {
+            "t": [
+             "object"
+            ],
+            "k": {
+             "name": {
+              "t": [
+               "string"
+              ]
+             },
+             "mii": {
+              "t": [
+               "string"
+              ]
+             },
+             "speed": {
+              "t": [
+               "string"
+              ]
+             },
+             "aggregator": {
+              "t": [
+               "integer"
+              ]
+             },
+             "in_aggregator": {
+              "t": [
+               "boolean"
+              ]
+             },
+             "link_failures": {
+              "t": [
+               "integer"
+              ]
+             }
+            }
+           }
+          }
+         }
+        }
+       },
+       "uplinks": {
+        "t": [
+         "array"
+        ],
+        "of": {
+         "t": [
+          "object"
+         ],
+         "k": {
+          "name": {
+           "t": [
+            "string"
+           ]
+          },
+          "up": {
+           "t": [
+            "boolean"
+           ]
+          },
+          "carrier": {
+           "t": [
+            "boolean"
+           ]
+          }
+         }
+        }
+       },
+       "default_routes": {
+        "t": [
+         "array"
+        ],
+        "of": {
+         "t": [
+          "object"
+         ],
+         "k": {
+          "via": {
+           "t": [
+            "string"
+           ]
+          },
+          "dev": {
+           "t": [
+            "string"
+           ]
+          },
+          "protocol": {
+           "t": [
+            "string"
+           ]
+          }
+         }
+        }
+       }
+      }
+     },
+     "server": {
+      "t": [
+       "object"
+      ],
+      "k": {
+       "cpu": {
+        "t": [
+         "object"
+        ],
+        "k": {
+         "count": {
+          "t": [
+           "integer"
+          ]
+         },
+         "busy_pct": {
+          "t": [
+           "number"
+          ]
+         },
+         "softirq_max_pct": {
+          "t": [
+           "number"
+          ]
+         },
+         "softirq_max_cpu": {
+          "t": [
+           "integer"
+          ]
+         }
+        }
+       },
+       "load": {
+        "t": [
+         "array"
+        ],
+        "of": {
+         "t": [
+          "number"
+         ]
+        }
+       },
+       "memory": {
+        "t": [
+         "object"
+        ],
+        "k": {
+         "total_mb": {
+          "t": [
+           "integer"
+          ]
+         },
+         "available_mb": {
+          "t": [
+           "integer"
+          ]
+         },
+         "used_pct": {
+          "t": [
+           "number"
+          ]
+         },
+         "swap_total_mb": {
+          "t": [
+           "integer"
+          ]
+         },
+         "swap_used_mb": {
+          "t": [
+           "integer"
+          ]
+         }
+        }
+       },
+       "temps": {
+        "t": [
+         "array"
+        ],
+        "of": {
+         "t": [
+          "object"
+         ],
+         "k": {
+          "device": {
+           "t": [
+            "string"
+           ]
+          },
+          "label": {
+           "t": [
+            "string"
+           ]
+          },
+          "c": {
+           "t": [
+            "number",
+            "integer"
+           ]
+          },
+          "warn": {
+           "t": [
+            "number",
+            "null",
+            "integer"
+           ]
+          },
+          "crit": {
+           "t": [
+            "number",
+            "null",
+            "integer"
+           ]
+          }
+         }
+        }
+       },
+       "disks": {
+        "t": [
+         "array"
+        ],
+        "of": {
+         "t": [
+          "object"
+         ],
+         "k": {
+          "mount": {
+           "t": [
+            "string"
+           ]
+          },
+          "used_pct": {
+           "t": [
+            "number"
+           ]
+          },
+          "free_mb": {
+           "t": [
+            "integer"
+           ]
+          },
+          "size_mb": {
+           "t": [
+            "integer"
+           ]
+          }
+         }
+        }
+       },
+       "conntrack": {
+        "t": [
+         "object"
+        ],
+        "k": {
+         "count": {
+          "t": [
+           "integer"
+          ]
+         },
+         "max": {
+          "t": [
+           "integer"
+          ]
+         },
+         "pct": {
+          "t": [
+           "number"
+          ]
+         }
+        }
+       },
+       "uptime_s": {
+        "t": [
+         "integer"
+        ]
+       },
+       "units": {
+        "t": [
+         "array"
+        ],
+        "of": {
+         "t": [
+          "object"
+         ],
+         "k": {
+          "unit": {
+           "t": [
+            "string"
+           ]
+          },
+          "active": {
+           "t": [
+            "string"
+           ]
+          },
+          "sub": {
+           "t": [
+            "string"
+           ]
+          },
+          "enabled": {
+           "t": [
+            "string"
+           ]
+          },
+          "result": {
+           "t": [
+            "string"
+           ]
+          }
+         }
+        }
+       },
+       "measured": {
+        "t": [
+         "string"
+        ]
+       }
+      }
+     },
+     "services": {
+      "t": [
+       "object"
+      ],
+      "k": {
+       "dhcp": {
+        "t": [
+         "object"
+        ],
+        "k": {
+         "served": {
+          "t": [
+           "array"
+          ],
+          "of": {
+           "t": [
+            "string"
+           ]
+          }
+         }
+        }
+       },
+       "clients": {
+        "t": [
+         "integer"
+        ]
+       },
+       "services": {
+        "t": [
+         "object"
+        ],
+        "k": {
+         "active": {
+          "t": [
+           "integer"
+          ]
+         },
+         "adopted": {
+          "t": [
+           "integer"
+          ]
+         }
+        }
+       },
+       "cgnat": {
+        "t": [
+         "object"
+        ],
+        "k": {
+         "enabled": {
+          "t": [
+           "boolean"
+          ]
+         },
+         "iface": {
+          "t": [
+           "string"
+          ]
+         },
+         "assigned": {
+          "t": [
+           "integer"
+          ]
+         },
+         "capacity": {
+          "t": [
+           "integer"
+          ]
+         },
+         "free": {
+          "t": [
+           "integer"
+          ]
+         }
+        }
+       },
+       "antispoof": {
+        "t": [
+         "object"
+        ],
+        "k": {
+         "enabled": {
+          "t": [
+           "boolean"
+          ]
+         },
+         "mode": {
+          "t": [
+           "string"
+          ]
+         },
+         "dropped": {
+          "t": [
+           "object"
+          ],
+          "k": {
+           "ip4": {
+            "t": [
+             "integer"
+            ]
+           },
+           "ip6": {
+            "t": [
+             "integer"
+            ]
+           },
+           "arp": {
+            "t": [
+             "integer"
+            ]
+           }
+          }
+         },
+         "last_hour": {
+          "t": [
+           "object"
+          ],
+          "k": {
+           "attempts": {
+            "t": [
+             "integer"
+            ]
+           },
+           "devices": {
+            "t": [
+             "integer"
+            ]
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

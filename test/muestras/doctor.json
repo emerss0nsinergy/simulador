@@ -1,0 +1,327 @@
+{
+ "route": "/api",
+ "action": "doctor",
+ "status": 200,
+ "type": "application/json",
+ "shape": {
+  "t": [
+   "object"
+  ],
+  "k": {
+   "ok": {
+    "t": [
+     "boolean"
+    ],
+    "vals": [
+     true
+    ]
+   },
+   "code": {
+    "t": [
+     "integer"
+    ]
+   },
+   "generated": {
+    "t": [
+     "string"
+    ]
+   },
+   "count": {
+    "t": [
+     "integer"
+    ]
+   },
+   "counts": {
+    "t": [
+     "object"
+    ],
+    "k": {
+     "critical": {
+      "t": [
+       "integer"
+      ]
+     },
+     "warning": {
+      "t": [
+       "integer"
+      ]
+     },
+     "info": {
+      "t": [
+       "integer"
+      ]
+     }
+    }
+   },
+   "findings": {
+    "t": [
+     "array"
+    ],
+    "of": {
+     "t": [
+      "object"
+     ],
+     "k": {
+      "severity": {
+       "t": [
+        "string"
+       ],
+       "vals": [
+        "warning",
+        "info"
+       ]
+      },
+      "area": {
+       "t": [
+        "string"
+       ],
+       "vals": [
+        "vlans",
+        "dhcp",
+        "delegation",
+        "store",
+        "security",
+        "fine tuning",
+        "disks"
+       ]
+      },
+      "problem": {
+       "t": [
+        "string"
+       ]
+      },
+      "problem_msg": {
+       "t": [
+        "object"
+       ],
+       "k": {
+        "key": {
+         "t": [
+          "string"
+         ]
+        },
+        "params": {
+         "t": [
+          "object",
+          "array"
+         ],
+         "k": {
+          "olt": {
+           "t": [
+            "string"
+           ],
+           "opt": true
+          },
+          "slots": {
+           "t": [
+            "string"
+           ],
+           "opt": true
+          },
+          "vid": {
+           "t": [
+            "string"
+           ],
+           "opt": true
+          },
+          "own": {
+           "t": [
+            "string"
+           ],
+           "opt": true
+          },
+          "fam": {
+           "t": [
+            "string"
+           ],
+           "opt": true
+          },
+          "iface": {
+           "t": [
+            "string"
+           ],
+           "opt": true
+          },
+          "net": {
+           "t": [
+            "string"
+           ],
+           "opt": true
+          },
+          "served_no_pd": {
+           "t": [
+            "string"
+           ],
+           "opt": true
+          },
+          "id": {
+           "t": [
+            "string"
+           ],
+           "opt": true
+          },
+          "n": {
+           "t": [
+            "string"
+           ],
+           "opt": true
+          },
+          "at": {
+           "t": [
+            "string"
+           ],
+           "opt": true
+          },
+          "what": {
+           "t": [
+            "object"
+           ],
+           "k": {
+            "key": {
+             "t": [
+              "string"
+             ]
+            },
+            "params": {
+             "t": [
+              "object"
+             ],
+             "k": {
+              "iface": {
+               "t": [
+                "string"
+               ]
+              },
+              "driver": {
+               "t": [
+                "string"
+               ]
+              }
+             }
+            }
+           },
+           "opt": true
+          },
+          "now": {
+           "t": [
+            "string"
+           ],
+           "opt": true
+          },
+          "target": {
+           "t": [
+            "string"
+           ],
+           "opt": true
+          }
+         }
+        }
+       },
+       "opt": true
+      },
+      "detail": {
+       "t": [
+        "string"
+       ]
+      },
+      "detail_msg": {
+       "t": [
+        "object"
+       ],
+       "k": {
+        "key": {
+         "t": [
+          "string"
+         ]
+        },
+        "params": {
+         "t": [
+          "object",
+          "array"
+         ],
+         "k": {
+          "last": {
+           "t": [
+            "string"
+           ],
+           "opt": true
+          },
+          "how": {
+           "t": [
+            "string"
+           ],
+           "opt": true
+          },
+          "why": {
+           "t": [
+            "object"
+           ],
+           "k": {
+            "key": {
+             "t": [
+              "string"
+             ]
+            },
+            "params": {
+             "t": [
+              "array"
+             ]
+            }
+           },
+           "opt": true
+          }
+         }
+        }
+       },
+       "opt": true
+      },
+      "fix": {
+       "t": [
+        "string"
+       ]
+      },
+      "fix_msg": {
+       "t": [
+        "object"
+       ],
+       "k": {
+        "key": {
+         "t": [
+          "string"
+         ]
+        },
+        "params": {
+         "t": [
+          "object",
+          "array"
+         ],
+         "k": {
+          "olt": {
+           "t": [
+            "string"
+           ],
+           "opt": true
+          },
+          "iface": {
+           "t": [
+            "string"
+           ],
+           "opt": true
+          },
+          "fam": {
+           "t": [
+            "string"
+           ],
+           "opt": true
+          }
+         }
+        }
+       },
+       "opt": true
+      }
+     }
+    }
+   }
+  }
+ }
+}

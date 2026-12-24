@@ -1,0 +1,254 @@
+{
+ "route": "/api",
+ "action": "service-list",
+ "status": 200,
+ "type": "application/json",
+ "shape": {
+  "t": [
+   "object"
+  ],
+  "k": {
+   "ok": {
+    "t": [
+     "boolean"
+    ],
+    "vals": [
+     true
+    ]
+   },
+   "code": {
+    "t": [
+     "integer"
+    ]
+   },
+   "count": {
+    "t": [
+     "integer"
+    ]
+   },
+   "states": {
+    "t": [
+     "object"
+    ],
+    "k": {
+     "active": {
+      "t": [
+       "integer"
+      ]
+     },
+     "adopted": {
+      "t": [
+       "integer"
+      ]
+     }
+    }
+   },
+   "pending_plan": {
+    "t": [
+     "integer"
+    ]
+   },
+   "services": {
+    "t": [
+     "array"
+    ],
+    "of": {
+     "t": [
+      "object"
+     ],
+     "k": {
+      "id": {
+       "t": [
+        "string"
+       ]
+      },
+      "ref": {
+       "t": [
+        "string"
+       ]
+      },
+      "name": {
+       "t": [
+        "string"
+       ]
+      },
+      "contract": {
+       "t": [
+        "null"
+       ]
+      },
+      "comment": {
+       "t": [
+        "string"
+       ]
+      },
+      "olt": {
+       "t": [
+        "string"
+       ]
+      },
+      "pon": {
+       "t": [
+        "string"
+       ]
+      },
+      "ont_id": {
+       "t": [
+        "integer"
+       ]
+      },
+      "sn": {
+       "t": [
+        "string"
+       ]
+      },
+      "svlan": {
+       "t": [
+        "integer"
+       ]
+      },
+      "cvlan": {
+       "t": [
+        "integer"
+       ]
+      },
+      "user_vlan": {
+       "t": [
+        "integer"
+       ]
+      },
+      "iface": {
+       "t": [
+        "string"
+       ]
+      },
+      "ipv4": {
+       "t": [
+        "object"
+       ],
+       "k": {
+        "network": {
+         "t": [
+          "string"
+         ]
+        },
+        "gateway": {
+         "t": [
+          "string"
+         ]
+        },
+        "address": {
+         "t": [
+          "null"
+         ]
+        }
+       }
+      },
+      "devices": {
+       "t": [
+        "array"
+       ],
+       "of": {
+        "t": [
+         "object"
+        ],
+        "k": {
+         "mac": {
+          "t": [
+           "string"
+          ]
+         },
+         "ip": {
+          "t": [
+           "string"
+          ]
+         },
+         "tied": {
+          "t": [
+           "string"
+          ]
+         },
+         "by": {
+          "t": [
+           "string"
+          ]
+         },
+         "olt_at": {
+          "t": [
+           "integer"
+          ]
+         }
+        }
+       }
+      },
+      "ipv6": {
+       "t": [
+        "null"
+       ]
+      },
+      "plan": {
+       "t": [
+        "string"
+       ]
+      },
+      "iptv": {
+       "t": [
+        "boolean"
+       ]
+      },
+      "expires": {
+       "t": [
+        "null"
+       ]
+      },
+      "state": {
+       "t": [
+        "string"
+       ],
+       "vals": [
+        "active"
+       ]
+      },
+      "adopted": {
+       "t": [
+        "boolean"
+       ]
+      },
+      "created": {
+       "t": [
+        "string"
+       ]
+      },
+      "updated": {
+       "t": [
+        "string"
+       ]
+      },
+      "olt_service_ports": {
+       "t": [
+        "object"
+       ],
+       "k": {
+        "internet": {
+         "t": [
+          "integer"
+         ]
+        },
+        "others": {
+         "t": [
+          "array"
+         ]
+        }
+       }
+      },
+      "take": {
+       "t": [
+        "string"
+       ]
+      }
+     }
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,108 @@
+{
+ "route": "/api",
+ "action": "zz-bogus",
+ "status": 400,
+ "type": "application/json",
+ "shape": {
+  "t": [
+   "object"
+  ],
+  "k": {
+   "error": {
+    "t": [
+     "string"
+    ]
+   },
+   "actions": {
+    "t": [
+     "object"
+    ],
+    "k": {
+     "list": {
+      "t": [
+       "string"
+      ]
+     },
+     "search": {
+      "t": [
+       "string"
+      ]
+     },
+     "get": {
+      "t": [
+       "string"
+      ]
+     },
+     "add": {
+      "t": [
+       "string"
+      ]
+     },
+     "delete": {
+      "t": [
+       "string"
+      ]
+     },
+     "networks": {
+      "t": [
+       "string"
+      ]
+     },
+     "reload": {
+      "t": [
+       "string"
+      ]
+     },
+     "status": {
+      "t": [
+       "string"
+      ]
+     },
+     "firewall": {
+      "t": [
+       "string"
+      ]
+     },
+     "firewall-full": {
+      "t": [
+       "string"
+      ]
+     },
+     "protect-list": {
+      "t": [
+       "string"
+      ]
+     },
+     "protect-add": {
+      "t": [
+       "string"
+      ]
+     },
+     "protect-delete": {
+      "t": [
+       "string"
+      ]
+     }
+    }
+   }
+  }
+ },
+ "body": {
+  "error": "Unknown action",
+  "actions": {
+   "list": "/api?action=list[&network=10.110.0.0/21]",
+   "search": "/api?action=search&q=keyword",
+   "get": "/api?action=get&mac=AA:BB:CC:DD:EE:FF",
+   "add": "/api?action=add&mac=AA:BB:CC:DD:EE:FF&ip=10.110.0.2[&hostname=name][&comment=text]",
+   "delete": "/api?action=delete&mac=AA:BB:CC:DD:EE:FF",
+   "networks": "/api?action=networks",
+   "reload": "/api?action=reload",
+   "status": "/api?action=status",
+   "firewall": "/api?action=firewall[&network=10.110.0.0/21]",
+   "firewall-full": "/api?action=firewall-full",
+   "protect-list": "/api?action=protect-list",
+   "protect-add": "/api?action=protect-add&network=10.0.0.0/24[&comment=text]",
+   "protect-delete": "/api?action=protect-delete&network=10.0.0.0/24"
+  }
+ }
+}

@@ -6,6 +6,7 @@ import * as history from '../infrastructure/repositories/history.js';
 import { notify } from '../infrastructure/events.js';
 import { applyFaults } from '../application/faults.js';
 import { serviceView } from './bng/presenters.js';
+import { sendJson } from './json.js';
 
 /** Pausa: corta la conexion sin responder (como un BNG caido) salvo para /__sim. */
 export function pause(req, res, next) {
@@ -69,9 +70,9 @@ export function errorHandler(err, req, res, _next) {
   if (err instanceof BngError) {
     const body = errorBody(err);
     if (body.service) body.service = serviceView(body.service); // el conflicto de service-add trae el servicio existente
-    return res.status(err.code).json(body);
+    return sendJson(res, err.code, body);
   }
-  if (err?.type === 'entity.parse.failed') return res.status(400).json({ ok: false, code: 400, error: 'JSON invalido' });
+  if (err?.type === 'entity.parse.failed') return sendJson(res, 400, { ok: false, code: 400, error: 'JSON invalido' });
   console.error(err);
-  res.status(500).json({ ok: false, code: 500, error: `Simulator error: ${err?.message ?? 'unknown'}` });
+  sendJson(res, 500, { ok: false, code: 500, error: `Simulator error: ${err?.message ?? 'unknown'}` });
 }

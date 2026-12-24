@@ -1,0 +1,21 @@
+{
+ "route": "/services/zz-no/graph",
+ "action": null,
+ "status": 404,
+ "type": "application/json",
+ "shape": {
+  "t": [
+   "object"
+  ],
+  "k": {
+   "error": {
+    "t": [
+     "string"
+    ]
+   }
+  }
+ },
+ "body": {
+  "error": "No such service"
+ }
+}

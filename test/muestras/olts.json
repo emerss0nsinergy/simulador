@@ -1,0 +1,860 @@
+{
+ "route": "/olts",
+ "action": null,
+ "status": 200,
+ "type": "application/json",
+ "shape": {
+  "t": [
+   "object"
+  ],
+  "k": {
+   "count": {
+    "t": [
+     "integer"
+    ]
+   },
+   "olts": {
+    "t": [
+     "array"
+    ],
+    "of": {
+     "t": [
+      "object"
+     ],
+     "k": {
+      "name": {
+       "t": [
+        "string"
+       ]
+      },
+      "vendor": {
+       "t": [
+        "string"
+       ]
+      },
+      "protocol": {
+       "t": [
+        "string"
+       ]
+      },
+      "added": {
+       "t": [
+        "string"
+       ]
+      },
+      "host": {
+       "t": [
+        "string"
+       ]
+      },
+      "user": {
+       "t": [
+        "string"
+       ]
+      },
+      "svlan": {
+       "t": [
+        "integer"
+       ],
+       "opt": true
+      },
+      "cvlan_base": {
+       "t": [
+        "integer"
+       ],
+       "opt": true
+      },
+      "iptv_vlan": {
+       "t": [
+        "integer",
+        "null"
+       ],
+       "opt": true
+      },
+      "comment": {
+       "t": [
+        "string"
+       ],
+       "opt": true
+      },
+      "product": {
+       "t": [
+        "string"
+       ]
+      },
+      "updated": {
+       "t": [
+        "string"
+       ]
+      },
+      "snmp": {
+       "t": [
+        "string"
+       ]
+      },
+      "readonly": {
+       "t": [
+        "boolean"
+       ]
+      },
+      "write_pons": {
+       "t": [
+        "array"
+       ],
+       "of": {
+        "t": [
+         "string"
+        ]
+       },
+       "opt": true
+      },
+      "parent": {
+       "t": [
+        "string"
+       ],
+       "opt": true
+      },
+      "port": {
+       "t": [
+        "null",
+        "integer"
+       ],
+       "opt": true
+      },
+      "operator": {
+       "t": [
+        "boolean"
+       ],
+       "opt": true
+      },
+      "traps": {
+       "t": [
+        "string"
+       ],
+       "opt": true
+      },
+      "cvlan_stride": {
+       "t": [
+        "integer"
+       ],
+       "opt": true
+      },
+      "cvlan_slots": {
+       "t": [
+        "integer"
+       ],
+       "opt": true
+      },
+      "cvlan_slots_confirm": {
+       "t": [
+        "boolean"
+       ],
+       "opt": true
+      },
+      "svc_home": {
+       "t": [
+        "boolean"
+       ],
+       "opt": true
+      },
+      "olt_no": {
+       "t": [
+        "integer"
+       ]
+      },
+      "has_pass": {
+       "t": [
+        "boolean"
+       ]
+      },
+      "last_sync": {
+       "t": [
+        "null"
+       ]
+      },
+      "poll": {
+       "t": [
+        "object"
+       ],
+       "k": {
+        "states": {
+         "t": [
+          "integer"
+         ]
+        },
+        "optics": {
+         "t": [
+          "integer"
+         ]
+        },
+        "counters": {
+         "t": [
+          "integer"
+         ]
+        },
+        "rate": {
+         "t": [
+          "null",
+          "integer"
+         ]
+        },
+        "preset": {
+         "t": [
+          "string"
+         ]
+        },
+        "from": {
+         "t": [
+          "string"
+         ]
+        },
+        "text": {
+         "t": [
+          "string"
+         ]
+        }
+       }
+      },
+      "config_backup_on": {
+       "t": [
+        "boolean"
+       ]
+      },
+      "config_backup_on_request": {
+       "t": [
+        "boolean"
+       ]
+      },
+      "config_backup_why": {
+       "t": [
+        "string"
+       ]
+      },
+      "autosave": {
+       "t": [
+        "object",
+        "null"
+       ],
+       "k": {
+        "at": {
+         "t": [
+          "integer"
+         ],
+         "opt": true
+        },
+        "ok": {
+         "t": [
+          "boolean"
+         ],
+         "vals": [
+          true
+         ],
+         "opt": true
+        },
+        "saves": {
+         "t": [
+          "boolean"
+         ],
+         "opt": true
+        }
+       }
+      },
+      "ntp": {
+       "t": [
+        "object",
+        "null"
+       ],
+       "k": {
+        "olt": {
+         "t": [
+          "string"
+         ],
+         "opt": true
+        },
+        "at": {
+         "t": [
+          "integer"
+         ],
+         "opt": true
+        },
+        "expected": {
+         "t": [
+          "string"
+         ],
+         "opt": true
+        },
+        "writable": {
+         "t": [
+          "boolean"
+         ],
+         "opt": true
+        },
+        "readonly": {
+         "t": [
+          "boolean"
+         ],
+         "opt": true
+        },
+        "operator": {
+         "t": [
+          "boolean"
+         ],
+         "opt": true
+        },
+        "ok": {
+         "t": [
+          "boolean"
+         ],
+         "vals": [
+          true
+         ],
+         "opt": true
+        },
+        "verdict": {
+         "t": [
+          "string"
+         ],
+         "opt": true
+        },
+        "servers": {
+         "t": [
+          "array"
+         ],
+         "of": {
+          "t": [
+           "string"
+          ]
+         },
+         "opt": true
+        },
+        "synced": {
+         "t": [
+          "boolean",
+          "null"
+         ],
+         "opt": true
+        },
+        "stratum": {
+         "t": [
+          "integer",
+          "null"
+         ],
+         "opt": true
+        },
+        "reference": {
+         "t": [
+          "string",
+          "null"
+         ],
+         "opt": true
+        }
+       }
+      },
+      "ntp_cmds": {
+       "t": [
+        "array"
+       ],
+       "of": {
+        "t": [
+         "string"
+        ]
+       }
+      },
+      "svlan_theirs": {
+       "t": [
+        "object"
+       ],
+       "k": {
+        "vid": {
+         "t": [
+          "integer"
+         ]
+        },
+        "inner": {
+         "t": [
+          "array"
+         ],
+         "of": null
+        },
+        "sps": {
+         "t": [
+          "integer"
+         ]
+        },
+        "how": {
+         "t": [
+          "string"
+         ]
+        },
+        "at": {
+         "t": [
+          "integer"
+         ]
+        }
+       },
+       "opt": true
+      },
+      "cvlan_net4": {
+       "t": [
+        "string"
+       ],
+       "opt": true
+      }
+     }
+    }
+   },
+   "headroom": {
+    "t": [
+     "number"
+    ]
+   },
+   "plans": {
+    "t": [
+     "integer"
+    ]
+   },
+   "compatibility": {
+    "t": [
+     "object"
+    ],
+    "k": {
+     "ops": {
+      "t": [
+       "array"
+      ],
+      "of": {
+       "t": [
+        "object"
+       ],
+       "k": {
+        "key": {
+         "t": [
+          "string"
+         ]
+        },
+        "title": {
+         "t": [
+          "string"
+         ]
+        }
+       }
+      }
+     },
+     "models": {
+      "t": [
+       "array"
+      ],
+      "of": {
+       "t": [
+        "object"
+       ],
+       "k": {
+        "vendor": {
+         "t": [
+          "string"
+         ]
+        },
+        "model": {
+         "t": [
+          "string"
+         ]
+        },
+        "note": {
+         "t": [
+          "string"
+         ]
+        },
+        "driver": {
+         "t": [
+          "boolean"
+         ]
+        },
+        "ops": {
+         "t": [
+          "object"
+         ],
+         "k": {
+          "monitoring": {
+           "t": [
+            "object"
+           ],
+           "k": {
+            "status": {
+             "t": [
+              "string"
+             ],
+             "vals": [
+              "verified",
+              "supported",
+              "not_supported"
+             ]
+            },
+            "text": {
+             "t": [
+              "string"
+             ]
+            },
+            "date": {
+             "t": [
+              "string"
+             ],
+             "opt": true
+            },
+            "firmware": {
+             "t": [
+              "string"
+             ],
+             "opt": true
+            },
+            "note": {
+             "t": [
+              "string"
+             ]
+            }
+           }
+          },
+          "provisioning": {
+           "t": [
+            "object"
+           ],
+           "k": {
+            "status": {
+             "t": [
+              "string"
+             ],
+             "vals": [
+              "verified",
+              "supported",
+              "not_supported"
+             ]
+            },
+            "text": {
+             "t": [
+              "string"
+             ]
+            },
+            "date": {
+             "t": [
+              "string"
+             ],
+             "opt": true
+            },
+            "firmware": {
+             "t": [
+              "string"
+             ],
+             "opt": true
+            },
+            "note": {
+             "t": [
+              "string"
+             ]
+            }
+           }
+          },
+          "iptv": {
+           "t": [
+            "object"
+           ],
+           "k": {
+            "status": {
+             "t": [
+              "string"
+             ],
+             "vals": [
+              "supported",
+              "not_supported"
+             ]
+            },
+            "text": {
+             "t": [
+              "string"
+             ]
+            },
+            "note": {
+             "t": [
+              "string"
+             ]
+            }
+           }
+          },
+          "tr069": {
+           "t": [
+            "object"
+           ],
+           "k": {
+            "status": {
+             "t": [
+              "string"
+             ],
+             "vals": [
+              "supported",
+              "not_supported"
+             ]
+            },
+            "text": {
+             "t": [
+              "string"
+             ]
+            },
+            "note": {
+             "t": [
+              "string"
+             ]
+            }
+           }
+          },
+          "suspension": {
+           "t": [
+            "object"
+           ],
+           "k": {
+            "status": {
+             "t": [
+              "string"
+             ],
+             "vals": [
+              "verified",
+              "supported",
+              "not_supported"
+             ]
+            },
+            "text": {
+             "t": [
+              "string"
+             ]
+            },
+            "date": {
+             "t": [
+              "string"
+             ],
+             "opt": true
+            },
+            "firmware": {
+             "t": [
+              "string"
+             ],
+             "opt": true
+            },
+            "note": {
+             "t": [
+              "string"
+             ]
+            }
+           }
+          },
+          "shaping": {
+           "t": [
+            "object"
+           ],
+           "k": {
+            "status": {
+             "t": [
+              "string"
+             ],
+             "vals": [
+              "supported",
+              "not_supported"
+             ]
+            },
+            "text": {
+             "t": [
+              "string"
+             ]
+            },
+            "note": {
+             "t": [
+              "string"
+             ]
+            }
+           }
+          },
+          "snmp": {
+           "t": [
+            "object"
+           ],
+           "k": {
+            "status": {
+             "t": [
+              "string"
+             ],
+             "vals": [
+              "verified",
+              "supported",
+              "not_supported"
+             ]
+            },
+            "text": {
+             "t": [
+              "string"
+             ]
+            },
+            "date": {
+             "t": [
+              "string"
+             ],
+             "opt": true
+            },
+            "firmware": {
+             "t": [
+              "string"
+             ],
+             "opt": true
+            },
+            "note": {
+             "t": [
+              "string"
+             ]
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "olts": {
+      "t": [
+       "array"
+      ],
+      "of": {
+       "t": [
+        "object"
+       ],
+       "k": {
+        "name": {
+         "t": [
+          "string"
+         ]
+        },
+        "vendor": {
+         "t": [
+          "string"
+         ]
+        },
+        "product": {
+         "t": [
+          "string"
+         ]
+        },
+        "model_row": {
+         "t": [
+          "string"
+         ]
+        },
+        "firmware": {
+         "t": [
+          "string"
+         ]
+        },
+        "firmware_read_t": {
+         "t": [
+          "integer"
+         ]
+        },
+        "firmware_tested": {
+         "t": [
+          "string",
+          "null"
+         ]
+        },
+        "same_as_tested": {
+         "t": [
+          "boolean",
+          "null"
+         ]
+        }
+       }
+      }
+     },
+     "legend": {
+      "t": [
+       "object"
+      ],
+      "k": {
+       "verified": {
+        "t": [
+         "string"
+        ]
+       },
+       "supported": {
+        "t": [
+         "string"
+        ]
+       },
+       "not_supported": {
+        "t": [
+         "string"
+        ]
+       }
+      }
+     }
+    }
+   },
+   "vendors": {
+    "t": [
+     "array"
+    ],
+    "of": {
+     "t": [
+      "object"
+     ],
+     "k": {
+      "vendor": {
+       "t": [
+        "string"
+       ]
+      },
+      "driver": {
+       "t": [
+        "boolean"
+       ]
+      }
+     }
+    }
+   },
+   "poll_default": {
+    "t": [
+     "object"
+    ],
+    "k": {
+     "states": {
+      "t": [
+       "integer"
+      ]
+     },
+     "optics": {
+      "t": [
+       "integer"
+      ]
+     },
+     "counters": {
+      "t": [
+       "integer"
+      ]
+     },
+     "rate": {
+      "t": [
+       "null"
+      ]
+     },
+     "preset": {
+      "t": [
+       "string"
+      ]
+     },
+     "from": {
+      "t": [
+       "string"
+      ]
+     },
+     "text": {
+      "t": [
+       "string"
+      ]
+     }
+    }
+   }
+  }
+ }
+}

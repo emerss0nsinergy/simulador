@@ -10,7 +10,7 @@ import * as history from '../infrastructure/repositories/history.js';
 import { getFlags } from '../infrastructure/repositories/settings.js';
 import { BngError } from '../domain/errors.js';
 import { normalizeGponSn } from '../domain/sn.js';
-import { autofindPonMismatch, oltDeleteMessage, oltPlanMessage, parseExpires, parsePon, portsFor, serviceId } from '../domain/rules.js';
+import { OLT_PLAN_MESSAGE, autofindPonMismatch, oltDeleteMessage, parseExpires, parsePon, portsFor } from '../domain/rules.js';
 import { oltSession } from './session.js';
 import { sweep } from './maintenance.js';
 
@@ -60,9 +60,9 @@ async function loadOr404(key) {
 
 // ── Lecturas ──────────────────────────────────────────────────────────────
 
+/** [VIVO] Una OLT inexistente no es error: la lista sale vacia. */
 export async function unregisteredOnts({ olt }) {
-  if (olt && !(await olts.getOlt(olt))) throw new BngError(404, `No OLT '${olt}' registered`);
-  const all = olt ? [await olts.getOlt(olt)] : await olts.listOlts();
+  const all = (await olts.listOlts()).filter((o) => !olt || o.name === olt);
   const errors = {};
   for (const o of all) if (!o.up) errors[o.name] = 'connection timed out';
   const onts = [];
@@ -73,10 +73,15 @@ export async function unregisteredOnts({ olt }) {
   return { onts, errors };
 }
 
+/** [VIVO] Filtros sin coincidencia (OLT o estado inexistente) dan lista vacia, no 404. `states` cuenta todo el router, no el filtro. */
 export async function listServices({ olt, state, q }) {
-  if (olt && !(await olts.getOlt(olt))) throw new BngError(404, `No OLT '${olt}' registered`);
   await sweep();
-  return services.listServices({ olt, state, q });
+  // [VIVO] `state=active` incluye los adoptados (el BNG los publica como activos).
+  const filter = state === 'active' ? { states: ['active', 'adopted'] } : { state };
+  const [rows, counts] = await Promise.all([services.listServices({ olt, ...filter, q }), services.stateCounts()]);
+  const states = { active: 0, adopted: 0 };
+  for (const r of counts) states[r.state] = (states[r.state] ?? 0) + r.n;
+  return { rows, states };
 }
 
 export async function getService(key) {
@@ -137,15 +142,14 @@ export async function addService(input) {
       if (ontId === null) throw new BngError(507, `No free addresses in PON ${ponName} of OLT '${oltName}'`);
 
       const expiry = input.expires ? expiryOf(input.expires) : { text: null, at: null };
-      let id = serviceId(sn);
-      if (await services.idTaken(c, id)) id = serviceId(sn, oltName);
+      const id = await services.freshServiceId(c, sn, oltName);
 
       const at = clock.now();
       const row = {
         id, ref, sn, name, contract: input.contract || null, comment: input.comment || null,
         olt: oltName, pon: ponName, ont_id: ontId, svlan: olt.svlan, cvlan: pon.cvlan, user_vlan: pon.cvlan,
         iface: `vlan${pon.cvlan}`, ipv4_network: pon.network, ipv4_gateway: pon.gateway, ipv4_address: ponRepo.ipFor(pon, ontId),
-        ipv6: input.ipv6 ? { link: `fe80::${ontId + 2}`, pd: null } : null,
+        ipv6: input.ipv6 ? ponRepo.ipv6For(pon, ontId) : null,
         plan: plan.name, iptv: input.iptv, expires: expiry.text, expires_at: expiry.at, state: 'active', auto_suspended: false,
         online: true, olt_service_ports: portsFor(id, input.iptv),
         ont: found ? { vendor: found.vendor, model: found.model, software: found.software } : {},
@@ -196,7 +200,7 @@ export async function setService(key, changes) {
       const next = Object.keys(patch).length ? await services.patchService(c, row.id, patch) : row;
       await history.addEvent(c, row.id, 'service-set', 'erp', pick(row, TRACKED), pick(next, TRACKED));
       const changed = TRACKED.filter((k) => String(row[k] ?? '') !== String(next[k] ?? ''));
-      return { ...(await withPlan(next, c)), changed, ...(plan ? { olt: oltPlanMessage(next, plan) } : {}) };
+      return { ...(await withPlan(next, c)), changed, ...(plan ? { olt: OLT_PLAN_MESSAGE } : {}) };
     }),
   );
 }

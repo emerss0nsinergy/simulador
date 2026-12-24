@@ -1,0 +1,36 @@
+{
+ "route": "/zz-nada",
+ "action": null,
+ "status": 404,
+ "type": "application/json",
+ "shape": {
+  "t": [
+   "object"
+  ],
+  "k": {
+   "ok": {
+    "t": [
+     "boolean"
+    ],
+    "vals": [
+     false
+    ]
+   },
+   "code": {
+    "t": [
+     "integer"
+    ]
+   },
+   "error": {
+    "t": [
+     "string"
+    ]
+   }
+  }
+ },
+ "body": {
+  "ok": false,
+  "code": 404,
+  "error": "no such API path (GET / lists them)"
+ }
+}

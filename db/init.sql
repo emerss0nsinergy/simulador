@@ -42,6 +42,7 @@ CREATE TABLE IF NOT EXISTS plans (
   up_mbps   integer NOT NULL,
   comment   text
 );
+ALTER TABLE plans ADD COLUMN IF NOT EXISTS created timestamptz NOT NULL DEFAULT now();
 
 CREATE TABLE IF NOT EXISTS services (
   id               text PRIMARY KEY,
@@ -158,4 +159,24 @@ CREATE TABLE IF NOT EXISTS fault_rules (
   enabled     boolean NOT NULL DEFAULT true,
   hits        integer NOT NULL DEFAULT 0,
   created     timestamptz NOT NULL DEFAULT now()
+);
+
+-- Ids de servicio dados de baja: el BNG real nunca reutiliza un id, asi que un SN que vuelve a darse de alta recibe otro.
+-- Se vacia al sembrar o reiniciar el escenario (los ids estables por SN sobreviven a un reset).
+CREATE TABLE IF NOT EXISTS service_id_tombstones (
+  id text PRIMARY KEY,
+  at timestamptz NOT NULL DEFAULT now()
+);
+
+-- Instantaneas del estado del simulador: la fila describe la copia; las tablas viven en el esquema snap_<name>.
+CREATE TABLE IF NOT EXISTS sim_snapshots (
+  name       text PRIMARY KEY,                       -- [a-z0-9_]{2,40}
+  label      text,
+  created    timestamptz NOT NULL DEFAULT now(),
+  virtual_at timestamptz NOT NULL,                   -- instante del reloj virtual al guardar
+  clock      jsonb NOT NULL,                         -- { frozen: bool }
+  flags      jsonb NOT NULL,
+  sequences  jsonb NOT NULL,
+  counts     jsonb NOT NULL,
+  auto       boolean NOT NULL DEFAULT false          -- la crea el propio simulador antes de sembrar o reiniciar
 );
