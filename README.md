@@ -1,6 +1,6 @@
 # Simulador del BNG DTVSOL
 
-Servidor Express (puerto 8080) con base de datos PostgreSQL propia en contenedor y un panel web. Imita la API del BNG que consume el ERP Sinergy para probar la migracion ISP-365 a ERP y el ciclo de vida de servicios GPON sin equipos reales. Solo para desarrollo. Diseno: `disenos/activos/2026-12-11-diseno-simulador-bng.md`.
+Servidor Express (puerto 8090) con base de datos PostgreSQL propia en contenedor y un panel web. Imita la API del BNG que consume el ERP Sinergy para probar la migracion ISP-365 a ERP y el ciclo de vida de servicios GPON sin equipos reales. Solo para desarrollo. Diseno: `disenos/activos/2026-12-11-diseno-simulador-bng.md`.
 
 ## Arranque
 
@@ -17,7 +17,7 @@ Opcion B, solo la base en contenedor y el simulador en el equipo:
 cd simulador-bng
 docker compose up -d postgres     # contenedor simbng-postgres, 127.0.0.1:55432
 npm install
-npm start                         # aplica db/init.sql y escucha en http://127.0.0.1:8080
+npm start                         # aplica db/init.sql y escucha en http://127.0.0.1:8090
 ```
 
 Los valores por defecto funcionan sin `.env`; para cambiarlos copie `.env.example` a `.env`. `docker compose down` apaga conservando los datos; `docker compose down -v` borra el volumen (todo el estado).
@@ -42,7 +42,7 @@ Notas:
 
 ## Panel
 
-`http://127.0.0.1:8080/panel/` (pide la llave `SIM_API_KEY`, por defecto `sim-bng-local-key`). Pestanas:
+`http://127.0.0.1:8090/panel/` (pide la llave `SIM_API_KEY`, por defecto `sim-bng-local-key`). Pestanas:
 
 - Resumen: conteos, estado por OLT, reloj virtual, configuracion e instantaneas (guardar el estado actual, restaurar o eliminar; ver "Instantaneas").
 - Servicios: tabla paginada con busqueda; crear servicio con SN, OLT, plan, IP, PON, ONT id, estado y en linea; suspender, reanudar y eliminar.
@@ -65,7 +65,7 @@ Ya aplicado en `erpSinergy-backend/.env` (las variables del BNG real quedaron co
 
 ```
 BNG_PROVISIONING_ADAPTER=dtvsol
-BNG_BASE_URL=http://127.0.0.1:8080
+BNG_BASE_URL=http://127.0.0.1:8090
 BNG_API_KEY=<SIM_API_KEY del simulador>
 BNG_GPON_SERVICES_ENABLED=true
 ```
@@ -81,14 +81,14 @@ Notas: `olts.bngName` del ERP debe coincidir con los nombres del simulador (`SIM
 Desde ISP-365 (export de solo lectura, ver `sql/export-isp365.sql`; el archivo va en `datos/`, ignorado por git):
 
 ```
-curl -X POST http://127.0.0.1:8080/__sim/sembrar -H "X-API-Key: $KEY" -H "Content-Type: application/json" \
+curl -X POST http://127.0.0.1:8090/__sim/sembrar -H "X-API-Key: $KEY" -H "Content-Type: application/json" \
   -d '{"origen":"export","archivo":"datos/isp365.csv","perfil":"migracion-mixta","semilla":1}'
 ```
 
 Sintetico por volumen:
 
 ```
-curl -X POST http://127.0.0.1:8080/__sim/sembrar -H "X-API-Key: $KEY" -H "Content-Type: application/json" \
+curl -X POST http://127.0.0.1:8090/__sim/sembrar -H "X-API-Key: $KEY" -H "Content-Type: application/json" \
   -d '{"origen":"sintetico","servicios":5000,"perfil":"migracion-mixta","semilla":42}'
 ```
 

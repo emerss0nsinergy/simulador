@@ -12,7 +12,7 @@
 //   node M3-cargar-simulador.mjs --solo-simulador   solo el simulador
 //   node M3-cargar-simulador.mjs --estado       cuenta el lote en el ERP y en el simulador, por categoria y estado
 //   node M3-cargar-simulador.mjs --borrar       elimina del simulador los servicios del lote (el ERP se limpia con M7-borrar-lote.sh)
-// Opciones: --url http://127.0.0.1:8080   --key <llave>   (por defecto SIM_API_KEY o la llave local del simulador)
+// Opciones: --url http://127.0.0.1:8090   --key <llave>   (por defecto SIM_API_KEY o la llave local del simulador)
 //           --tenant <slug>   tenant del ERP (por defecto sinergy)
 //           ERP_DB_CONTAINER, ERP_DB_USER, ERP_DB_NAME: contenedor y base del ERP (por defecto los de desarrollo)
 
@@ -27,7 +27,7 @@ const valor = (nombre, def) => {
   const i = args.indexOf(`--${nombre}`);
   return i >= 0 && args[i + 1] ? args[i + 1] : def;
 };
-const URL_BASE = valor('url', process.env.SIM_URL ?? 'http://127.0.0.1:8080').replace(/\/$/, '');
+const URL_BASE = valor('url', process.env.SIM_URL ?? 'http://127.0.0.1:8090').replace(/\/$/, '');
 const LLAVE = valor('key', process.env.SIM_API_KEY ?? 'sim-bng-local-key');
 const TENANT = valor('tenant', 'sinergy');
 const ERP_CONTENEDOR = process.env.ERP_DB_CONTAINER ?? 'erpsinergy-backend-postgres';

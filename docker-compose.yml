@@ -1,6 +1,6 @@
 # Simulador del BNG: base de datos propia + servidor. Proyecto, contenedores, volumen, red y puertos distintos a los del ERP (erp-*).
 #
-#   docker compose up -d --build     base + simulador (panel en http://127.0.0.1:8080/panel/)
+#   docker compose up -d --build     base + simulador (panel en http://127.0.0.1:8090/panel/)
 #   docker compose up --watch        igual, pero recarga el simulador al guardar cambios (desarrollo)
 #   docker compose up -d postgres    solo la base, para correr el servidor con `npm start`
 #   docker compose down              apaga conservando los datos
@@ -42,7 +42,7 @@ services:
       postgres:
         condition: service_healthy
     environment:
-      PORT: "8080"
+      PORT: "8090"
       HOST: "0.0.0.0"
       SIM_API_KEY: ${SIM_API_KEY:-sim-bng-local-key}
       DB_HOST: postgres
@@ -51,7 +51,8 @@ services:
       DB_PASSWORD: ${DB_PASSWORD:-simbng_local}
       DB_NAME: ${DB_NAME:-simbng}
     ports:
-      - "127.0.0.1:${PORT:-8080}:8080"
+      # Puerto del servidor: PORT del archivo .env; sin .env (o sin PORT) usa 8090. Dentro del contenedor siempre es 8090.
+      - "127.0.0.1:${PORT:-8090}:8090"
     volumes:
       # Exports de ISP-365 para sembrar (POST /__sim/sembrar con "archivo": "datos/isp365.csv")
       - ./datos:/app/datos:ro

@@ -160,7 +160,7 @@ Esperado: EN_GRACIA pasa a IN_GRACE y se corta cuando llega su momento (00:00 de
 | Estado del motor por categoría, sincronía con la red, errores | `M4-estado-lote.sql` (agrega `-v categoria=X` para el detalle contrato por contrato) |
 | Cuadre ERP contra BNG | `node M3-cargar-simulador.mjs --estado` y comparar con M4: cada contrato con motor SUSPENDED/CUT debe estar suspended en el simulador |
 | Un contrato en particular | `C-estado-contrato.sql -v contrato=PMORA-0001` (script existente) |
-| Qué recibió el BNG | Panel del simulador (`http://127.0.0.1:8080/panel/`), servicios y eventos en tiempo real |
+| Qué recibió el BNG | Panel del simulador (`http://127.0.0.1:8090/panel/`), servicios y eventos en tiempo real |
 | Por qué no cortó o no reconectó | Sección 5 de M4 (sin sincronizar o con error) y la guía general `disenos/guias/2026-11-23-guia-pruebas-corte-reconexion-mora.md` (Parte 4, Caso 9 para HELD_BY_OTHER) |
 
 Si un contrato del lote queda con el ERP y el simulador en desacuerdo, es un hallazgo a analizar: no se corrige el ERP para adaptarlo al simulador.

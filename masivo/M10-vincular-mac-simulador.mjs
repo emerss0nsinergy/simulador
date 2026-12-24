@@ -12,7 +12,7 @@
 // Uso (Git Bash, en esta carpeta; el simulador debe estar levantado):
 //   node M10-vincular-mac-simulador.mjs             muestra lo que haria
 //   node M10-vincular-mac-simulador.mjs --aplicar   lo aplica en la base del ERP (contenedor erpsinergy-backend-postgres)
-// Opciones: --url http://127.0.0.1:8080  --key <llave>
+// Opciones: --url http://127.0.0.1:8090  --key <llave>
 
 import { spawnSync } from 'node:child_process';
 import { macFor } from '../../simulador-bng/src/domain/rules.js'; // la misma regla con la que el simulador arma la MAC de `active`
@@ -22,7 +22,7 @@ const valor = (nombre, def) => {
   const i = args.indexOf(`--${nombre}`);
   return i >= 0 && args[i + 1] ? args[i + 1] : def;
 };
-const URL_BASE = valor('url', process.env.SIM_URL ?? 'http://127.0.0.1:8080').replace(/\/$/, '');
+const URL_BASE = valor('url', process.env.SIM_URL ?? 'http://127.0.0.1:8090').replace(/\/$/, '');
 const LLAVE = valor('key', process.env.SIM_API_KEY ?? 'sim-bng-local-key');
 const headers = { 'X-API-Key': LLAVE };
 

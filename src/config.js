@@ -4,7 +4,7 @@ const int = (value, fallback) => {
 };
 
 export const config = {
-  port: int(process.env.PORT, 8080),
+  port: int(process.env.PORT, 8090),
   host: process.env.HOST || '127.0.0.1',
   apiKey: process.env.SIM_API_KEY || '',
   db: {
